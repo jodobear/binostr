@@ -121,16 +121,18 @@ impl Store {
                 .cloned()
                 .unwrap_or_default()
         };
-        let old = self
-            .events
-            .values()
-            .find(|old| {
-                (replaceable || addressable)
-                    && old.pubkey == event.pubkey
-                    && old.kind == event.kind
-                    && (!addressable || d(old) == d(&event))
-            })
-            .cloned();
+        let old = if replaceable || addressable {
+            self.events
+                .values()
+                .find(|old| {
+                    old.pubkey == event.pubkey
+                        && old.kind == event.kind
+                        && (!addressable || d(old) == d(&event))
+                })
+                .cloned()
+        } else {
+            None
+        };
         if let Some(old) = &old {
             if old.created_at > event.created_at
                 || (old.created_at == event.created_at && old.id < event.id)
