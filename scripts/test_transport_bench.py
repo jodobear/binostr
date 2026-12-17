@@ -14,6 +14,18 @@ import transport_sample as sampler
 
 
 class Accounting(unittest.TestCase):
+    def test_partial_network_export_keeps_missing_declared_cells_visible(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bench.save(root / 'schedule.json', [[1, 'json', 'off', 0, 'mixed'], [2, 'json', 'off', 0, 'mixed']])
+            bench.save(root / 'one/result.json', {'hops': 1, 'scenario': 'mixed', 'codec': 'json', 'compression': 'off',
+                       'repetition': 0, 'outcome': 'success', 'client': {'corpus_id_sha256': 'same'}, 'whole_mesh_bytes': {'gross': 100}})
+            network.network_report(root)
+            report = json.loads((root / 'summary.json').read_text())
+            self.assertFalse(report['coverage_complete'])
+            self.assertEqual(report['missing_cells'], [[2, 'json', 'off', 0, 'mixed']])
+            self.assertEqual(report['expected_cells'], 2)
+
     def test_legacy_launcher_peak_cannot_create_endpoint_memory_regression(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

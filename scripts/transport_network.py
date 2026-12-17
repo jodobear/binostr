@@ -88,11 +88,12 @@ class Chain:
         self.ips = {}
         self.npubs = {}
         self.captures = []
+        self.interfaces = {}
         self.host_pids = []
         self.sampler = None
         self.sampler_log = None
         self.sampler_name = "binostr-sampler" + self.suffix
-        self.input_hashes = {name: bench.digest(bench.ROOT / 'scripts' / name) for name in ('transport_network.py', 'transport_bench.py', 'transport_sample.py')}
+        self.input_hashes = {name: bench.digest(bench.ROOT / 'scripts' / name) for name in ('transport_network.py', 'transport_bench.py', 'transport_sample.py', 'transport_capture.py')}
         self.input_hashes['endpoint'] = bench.digest(args.binary)
         self.input_hashes['config'] = bench.digest(bench.CONFIG)
 
@@ -220,17 +221,16 @@ class Chain:
 
         self.start_sampler()
 
-    def metric_command(self, once=False):
-        command = ['docker', 'run', '--rm', '--pid', 'host', '--cap-add', 'SYS_PTRACE', '-v', f'{bench.ROOT / "scripts/transport_sample.py"}:/sample.py:ro', '--entrypoint', 'python3']
-        if not once:
-            command += ['--name', self.sampler_name]
-        command += [self.args.image, '-u', '/sample.py', '--namespace-pids', *[str(pid) for pid in self.host_pids]]
-        if once:
-            command += ['--once']
-        return command
+    def metric_command(self):
+        return ['docker', 'run', '--rm', '--pid', 'host', '--network', 'host', '--cap-add', 'SYS_PTRACE', '--cap-add', 'NET_RAW',
+                '-v', f'{self.directory}:/out', '-v', f'{bench.ROOT / "scripts/transport_sample.py"}:/transport_sample.py:ro',
+                '-v', f'{bench.ROOT / "scripts/transport_capture.py"}:/transport_capture.py:ro',
+                '--entrypoint', 'python3', '--name', self.sampler_name,
+                self.args.image, '-u', '/transport_sample.py', '--namespace-pids', *[str(pid) for pid in self.host_pids]]
 
     def snapshot(self):
-        rows = [json.loads(line) for line in out(self.metric_command(True), timeout=15).splitlines()]
+        command = ['docker', 'exec', self.sampler_name, 'python3', '/transport_sample.py', '--namespace-pids', *[str(pid) for pid in self.host_pids], '--once']
+        rows = [json.loads(line) for line in out(command, timeout=15).splitlines()]
         return next(row for row in rows if row['kind'] == 'sample')
 
     def start_sampler(self):
@@ -264,15 +264,18 @@ class Chain:
     def capture(self, directory):
         self.captures = []
         for node in self.nodes:
-            index = self.exec(node, 'cat', '/sys/class/net/eth0/iflink')
-            code = "import socket; print(socket.if_indextoname(" + index + "))"
-            interface = out(['docker', 'run', '--rm', '--network', 'host', '--entrypoint', 'python3', self.args.image, '-c', code])
-            name = 'binostr-cap-' + node + self.suffix
+            if node not in self.interfaces:
+                index = self.exec(node, 'cat', '/sys/class/net/eth0/iflink')
+                code = "import socket; print(socket.if_indextoname(" + index + "))"
+                self.interfaces[node] = out(['docker', 'exec', self.sampler_name, 'python3', '-c', code])
+                bench.save(self.directory / 'capture-interfaces.json', self.interfaces)
+            interface = self.interfaces[node]
             log = (directory / f'{node}.stderr').open('w')
-            process = subprocess.Popen(['docker', 'run', '--rm', '--name', name, '--network', 'host', '--cap-add', 'NET_RAW',
-                                        '-v', f'{directory}:/out', '--entrypoint', 'tcpdump', self.args.image,
-                                        '--immediate-mode', '-B', str(bench.CAPTURE_BUFFER_KIB), '-n', '-U', '-Q', 'in', '-i', interface, '-s', '0', '-w', f'/out/{node}.pcap', *self.packet_filter], stderr=log, stdout=subprocess.DEVNULL)
-            self.captures.append((name, process, log, node, interface))
+            process = subprocess.Popen(['docker', 'exec', '-i', self.sampler_name, 'python3', '/transport_capture.py',
+                                        f'/out/{directory.name}/{node}.resources.json', 'tcpdump',
+                                        '--immediate-mode', '-B', str(bench.CAPTURE_BUFFER_KIB), '-n', '-U', '-Q', 'in', '-i', interface, '-s', '0', '-w', f'/out/{directory.name}/{node}.pcap', *self.packet_filter],
+                                       stdin=subprocess.PIPE, stderr=log, stdout=subprocess.DEVNULL, text=True)
+            self.captures.append((process, log, node))
             deadline = time.monotonic() + 10
             while 'listening on' not in (directory / f'{node}.stderr').read_text():
                 if process.poll() is not None or time.monotonic() > deadline:
@@ -281,13 +284,11 @@ class Chain:
 
     def stop_captures(self):
         errors = []
-        for name, process, log, node, _ in self.captures:
-            stats = subprocess.run(['docker', 'exec', name, 'sh', '-c', 'cat /proc/1/stat /proc/1/status'], capture_output=True, text=True)
-            if stats.returncode == 0:
-                Path(log.name).with_suffix('.resources').write_text(stats.stdout)
-            subprocess.run(['docker', 'kill', '--signal', 'SIGINT', name], capture_output=True)
+        for process, log, node in self.captures:
             try:
-                process.wait(timeout=10)
+                process.communicate(input='x', timeout=15)
+                if process.returncode:
+                    errors.append(node)
             except subprocess.TimeoutExpired:
                 bench.stop(process)
                 errors.append(node)
@@ -547,6 +548,9 @@ class Direct(Chain):
 
 def network_report(directory):
     rows = [json.loads(p.read_text()) for p in sorted(directory.glob('*/result.json'))]
+    recorded = {(r.get('hops', r.get('direct_links')), r['codec'], r['compression'], r.get('repetition', 0), r['scenario']) for r in rows}
+    schedule = directory / 'schedule.json'
+    expected = {tuple(cell) for cell in json.loads(schedule.read_text())} if schedule.exists() else recorded
     groups = {}
     identities = {}
     for row in rows:
@@ -577,11 +581,13 @@ def network_report(directory):
         baseline = by_key.get(key)
         if baseline and row['aggregate_tx_bytes'] and baseline['aggregate_tx_bytes'] and baseline['aggregate_tx_bytes']['median'] and bench.matching_pair(row, baseline):
             row['comparison'] = {'baseline': list(key), 'aggregate_tx_savings_percent': 100 * (1 - row['aggregate_tx_bytes']['median'] / baseline['aggregate_tx_bytes']['median'])}
-    data = {'cells': len(rows), 'successful': sum(r['outcome'] == 'success' for r in rows), 'rows': summaries,
+    data = {'cells': len(rows), 'expected_cells': len(expected), 'missing_cells': sorted(expected - recorded),
+            'coverage_complete': recorded == expected and len(rows) == len(recorded),
+            'successful': sum(r['outcome'] == 'success' for r in rows), 'rows': summaries,
             'publication_complete': False, 'scope': 'measured finite transport in Docker/netem; emulated network; gross TX includes idle mesh'}
     bench.save(directory / 'summary.json', data)
     lines = ['# Network transport comparison', '', data['scope'], '',
-             f"Successful {data['successful']}/{data['cells']}. Raw per-edge packets, idle windows, CPU/RSS, tails and oracle evidence retained per cell.", '',
+             f"Declared {data['expected_cells']}. Recorded {data['cells']}; successful {data['successful']}; missing {len(data['missing_cells'])}. Raw per-edge packets, idle windows, CPU/RSS, tails and oracle evidence retained per cell.", '',
              '| Hops or direct links | Case | Codec | PMD | Aggregate TX median [min, max] | Savings % |', '|---:|---|---|---|---:|---:|']
     for row in summaries:
         value = row['aggregate_tx_bytes']
