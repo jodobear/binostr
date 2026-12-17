@@ -112,7 +112,7 @@ def export(source, destination, archive=None):
         with tarfile.open(archive, 'w:gz') as target:
             target.add(source, arcname=source.name)
         manifest['archive'] = {'path': str(archive), 'bytes': archive.stat().st_size, 'sha256': file_digest(archive)}
-    if (source / 'campaign.json').exists():
+    if (source / 'campaign.json').exists() and json.loads((source / 'campaign.json').read_text())['variant'] == 'timing':
         chart(source / 'report.json', destination / 'comparison.html')
     bench.save(destination / 'evidence.json', manifest)
     return manifest

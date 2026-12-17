@@ -551,14 +551,18 @@ def network_report(directory):
         points = [r.get('whole_mesh_bytes', r.get('link_bytes'))['gross'] for r in good]
         entry = dict(zip(('hops_or_direct_links', 'scenario', 'codec', 'compression'), key))
         entry.update(runs=len(runs), failed=len(runs) - len(good), successful_blocks=sorted(r['repetition'] for r in good),
+                     corpus_id_sha256=good[0]['client']['corpus_id_sha256'] if good else None,
                      aggregate_tx_bytes={'points': points, 'median': statistics.median(points), 'min': min(points), 'max': max(points)} if points else None)
         summaries.append(entry)
     by_key = {(r['hops_or_direct_links'], r['scenario'], r['codec'], r['compression']): r for r in summaries}
     for row in summaries:
+        if row['hops_or_direct_links'] == 0:
+            row['comparison_unavailable_reason'] = 'zero-hop mesh capture contains background traffic; local TCP counters separate'
+            continue
         scenario = row['scenario']
         key = (row['hops_or_direct_links'], scenario.replace(':raw', ':hex'), row['codec'] if scenario.endswith(':raw') else 'json', row['compression'])
         baseline = by_key.get(key)
-        if baseline and row['aggregate_tx_bytes'] and baseline['aggregate_tx_bytes'] and baseline['aggregate_tx_bytes']['median'] and row['successful_blocks'] == baseline['successful_blocks']:
+        if baseline and row['aggregate_tx_bytes'] and baseline['aggregate_tx_bytes'] and baseline['aggregate_tx_bytes']['median'] and bench.matching_pair(row, baseline):
             row['comparison'] = {'baseline': list(key), 'aggregate_tx_savings_percent': 100 * (1 - row['aggregate_tx_bytes']['median'] / baseline['aggregate_tx_bytes']['median'])}
     data = {'cells': len(rows), 'successful': sum(r['outcome'] == 'success' for r in rows), 'rows': summaries,
             'publication_complete': False, 'scope': 'measured finite transport in Docker/netem; emulated network; gross TX includes idle mesh'}

@@ -12,6 +12,13 @@ import transport_sample as sampler
 
 
 class Accounting(unittest.TestCase):
+    def test_named_axis_pair_requires_same_corpus_and_successful_blocks(self):
+        row = {'successful_blocks': [0, 1, 2], 'corpus_id_sha256': 'same'}
+        self.assertTrue(bench.matching_pair(row, dict(row)))
+        self.assertFalse(bench.matching_pair(row, dict(row, successful_blocks=[0, 2])))
+        with self.assertRaisesRegex(ValueError, 'fingerprints differ'):
+            bench.matching_pair(row, dict(row, corpus_id_sha256='changed'))
+
     def test_idle_window_waits_for_tcp_fin_retransmission_state(self):
         closing = '0: 00000000:4959 00000000:1234 04 0:0 0:0 0\n'
         idle = '0: 00000000:4959 00000000:1234 06 0:0 0:0 0\n'

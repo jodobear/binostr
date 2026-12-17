@@ -310,6 +310,14 @@ def compatible_variants(timing, allocation):
         raise ValueError('allocation join differs in build inputs')
 
 
+def matching_pair(current, baseline):
+    if current['successful_blocks'] != baseline['successful_blocks']:
+        return False
+    if current['corpus_id_sha256'] != baseline['corpus_id_sha256']:
+        raise ValueError('paired workload fingerprints differ')
+    return True
+
+
 def join_campaigns(timing, allocation, destination):
     timing, allocation = Path(timing), Path(allocation)
     a = json.loads((timing / 'campaign.json').read_text())
@@ -362,6 +370,7 @@ def report(campaign):
             fingerprints = {r['client']['corpus_id_sha256'] for r in good}
             if len(fingerprints) != 1:
                 raise ValueError('incompatible corpus fingerprints')
+            entry['corpus_id_sha256'] = next(iter(fingerprints))
             totals = [r['tcp_stream_bytes'] for r in good]
             entry.update(tcp_stream_bytes={'points': totals, 'median': statistics.median(totals),
                                           'min': min(totals), 'max': max(totals)},
@@ -393,7 +402,7 @@ def report(campaign):
         hex_case = scenario[:-4] if scenario == 'reconnect:sync:raw' else scenario.replace(':raw', ':hex')
         key = (hex_case, codec, mode) if scenario.endswith(':raw') else (scenario, 'json', mode)
         baseline = by_key.get(key)
-        if baseline and baseline.get('tcp_stream_bytes') and entry.get('tcp_stream_bytes') and entry['successful_blocks'] == baseline['successful_blocks']:
+        if baseline and baseline.get('tcp_stream_bytes') and entry.get('tcp_stream_bytes') and matching_pair(entry, baseline):
             entry['comparison'] = {'baseline': list(key), 'tcp_byte_savings_percent':
                 100 * (1 - entry['tcp_stream_bytes']['median'] / baseline['tcp_stream_bytes']['median'])}
             if manifest['variant'] == 'timing' and entry['cpu_ns_points'] and baseline['cpu_ns_points'] and statistics.median(baseline['cpu_ns_points']) > 0:
@@ -403,25 +412,28 @@ def report(campaign):
                 base = baseline['peak_rss_bytes_points'][role]
                 if current and base and statistics.median(base) > 0:
                     entry['comparison'][role + '_peak_rss_change_percent'] = 100 * (statistics.median(current) / statistics.median(base) - 1)
-            for field, name in [('p95_ns', 'p95_latency'), ('validated_events_per_second', 'validated_throughput')]:
+            for field, name in ([('p95_ns', 'p95_latency'), ('validated_events_per_second', 'validated_throughput')] if manifest['variant'] == 'timing' else []):
                 current = [r[field] for r in entry['per_run'] if r[field] is not None]
                 base = [r[field] for r in baseline['per_run'] if r[field] is not None]
                 if current and base and statistics.median(base) > 0:
                     entry['comparison'][name + '_change_percent'] = 100 * (statistics.median(current) / statistics.median(base) - 1)
-            if entry['sync_ns_points'] and baseline['sync_ns_points']:
+            if manifest['variant'] == 'timing' and entry['sync_ns_points'] and baseline['sync_ns_points']:
                 entry['comparison']['sync_time_change_percent'] = 100 * (statistics.median(entry['sync_ns_points']) / statistics.median(baseline['sync_ns_points']) - 1)
         plain = by_key.get((scenario, 'json', 'off'))
-        if plain and plain.get('tcp_stream_bytes') and entry.get('tcp_stream_bytes') and entry['successful_blocks'] == plain['successful_blocks']:
+        if plain and plain.get('tcp_stream_bytes') and entry.get('tcp_stream_bytes') and matching_pair(entry, plain):
             entry['uncompressed_json_tcp_savings_percent'] = 100 * (1 - entry['tcp_stream_bytes']['median'] / plain['tcp_stream_bytes']['median'])
 
     actual_cells = {(r.get('repetition', 0), r.get('scenario', 'publish_fetch'), r['codec'], r['compression']) for r in rows}
     expected_cells = {tuple(cell) for cell in manifest['schedule']}
     complete = actual_cells == expected_cells and len(rows) == len(actual_cells) and all(r['outcome'] == 'success' for r in rows)
     data = {'schema_version': 1, 'scope': 'controlled loopback workload suite; publication/network gates reported separately',
-            'profile': manifest['profile'], 'basic_matrix_complete': complete, 'publication_complete': False,
+            'profile': manifest['profile'], 'variant': manifest['variant'], 'basic_matrix_complete': complete, 'publication_complete': False,
+            'metric_coverage': {'packet_cells_measured': sum(r.get('network_metrics', {}).get('evidence') == 'measured' for r in rows),
+                                'simultaneous_rss_cells_sampled': sum(r.get('memory_sampling', {}).get('sampled_simultaneous_rss_bytes') is not None for r in rows)},
             'rows': summaries}
     save(campaign / 'report.json', data)
     lines = ['# Controlled transport comparison', '', data['scope'], '',
+             f"Profile {manifest['profile']}; variant {manifest['variant']}. Allocation-variant timings diagnostic only.", '',
              f"Declared cells {len(expected_cells)}. Successful {sum(r['outcome'] == 'success' for r in rows)}. Failed/missing {len(expected_cells) - sum(r['outcome'] == 'success' for r in rows)}.", '',
              '| Case | Codec | PMD | TCP bytes median [min, max] | Byte savings % | CPU change % |', '|---|---|---|---:|---:|---:|']
     primary = {'mixed', 'sync:90:hex', 'sync:90:raw'}
@@ -442,7 +454,7 @@ def report(campaign):
         lines += ['', 'Largest observed CPU increases; descriptive, no significance claim.', '', '| Case | Codec | PMD | CPU increase % |', '|---|---|---|---:|']
         lines += [f'| {r["scenario"]} | {r["codec"]} | {r["compression"]} | {r["comparison"]["cpu_change_percent"]:.1f} |' for r in regressions]
     lines += ['', 'Binary/hex compares matching JSON. Raw compares same-codec hex. Negative savings retained.',
-              'Per-run p50/p95/p99, sample counts, CPU/RSS, allocation availability, packet metrics and failures in JSON.',
+              'Per-run publish/live p50/p95/p99, sample counts, CPU/RSS, allocation availability, packet metrics and failures in JSON.',
               'Repetition points/median/range are descriptive. Smoke has no publication ranking. External campaigns separate.']
     (campaign / 'report.md').write_text('\n'.join(lines) + '\n')
     print(campaign / 'report.md')
