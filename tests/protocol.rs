@@ -62,11 +62,15 @@ fn signed_publish_delivery_and_control_messages_preserve_semantics() {
 
 #[test]
 fn raw_negentropy_is_native_binary_and_has_same_frame_budget() {
-    let message = Message::NegMsg("sync".into(), NegPayload::new(vec![0x61, 0xff, 0], true));
-    assert!(protocol::encode(&message, Format::Json).is_err());
+    for payload in [vec![0x61, 0xff, 0], vec![0x61], b"6162".to_vec()] {
+        let message = Message::NegMsg("sync".into(), NegPayload::new(payload, true));
+        assert!(protocol::encode(&message, Format::Json).is_err());
+        for format in [Format::CborPacked, Format::MessagePack] {
+            let bytes = protocol::encode(&message, format).unwrap();
+            assert_eq!(protocol::decode(&bytes, format).unwrap(), message);
+        }
+    }
     for format in [Format::CborPacked, Format::MessagePack] {
-        let bytes = protocol::encode(&message, format).unwrap();
-        assert_eq!(protocol::decode(&bytes, format).unwrap(), message);
         let too_big = Message::NegMsg("sync".into(), NegPayload::new(vec![0; 4097], true));
         assert!(protocol::encode(&too_big, format).is_err());
     }

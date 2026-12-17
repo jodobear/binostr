@@ -210,17 +210,17 @@
         "NEG-MSG",
         "sync",
         {
-          "$binary_hex": "6100ff"
+          "$binary_hex": "61"
         }
       ],
       "formats": {
         "cbor_packed": {
-          "bytes_hex": "83674e45472d4d53476473796e63436100ff",
-          "bytes_sha256": "79d80183de0293662b32ca065f5611ff3c8b39c429d4cc522c1a8785f971c9d7"
+          "bytes_hex": "83674e45472d4d53476473796e634161",
+          "bytes_sha256": "cd9e517eadedba0aaf41f22acab0445217fe9ebe47c45e6414c295697700709c"
         },
         "msgpack": {
-          "bytes_hex": "93a74e45472d4d5347a473796e63c4036100ff",
-          "bytes_sha256": "1e99a61c339d6669dd1b2cde20a42e4cb21e551203834c2d8894d6545893290b"
+          "bytes_hex": "93a74e45472d4d5347a473796e63c40161",
+          "bytes_sha256": "8b85e1d8bfd81a4a781e9bb20e3025a3ef806b2aecb1ec4f49e2f8114451ca68"
         }
       }
     },

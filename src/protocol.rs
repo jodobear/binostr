@@ -16,11 +16,35 @@ use std::{collections::BTreeMap, fmt, io::Cursor};
 pub const MAX_MESSAGE_BYTES: usize = 2 << 20;
 pub const NEG_FRAME_BYTES: usize = 4096;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(untagged)]
 pub enum NegPayload {
     Hex(String),
     Raw(serde_bytes::ByteBuf),
+}
+impl<'de> Deserialize<'de> for NegPayload {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Payload;
+        impl<'de> Visitor<'de> for Payload {
+            type Value = NegPayload;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("hex text or raw Negentropy bytes")
+            }
+            fn visit_str<E: de::Error>(self, value: &str) -> Result<Self::Value, E> {
+                if value.len() > NEG_FRAME_BYTES * 2 {
+                    return Err(E::custom("Negentropy frame limit"));
+                }
+                Ok(NegPayload::Hex(value.into()))
+            }
+            fn visit_bytes<E: de::Error>(self, value: &[u8]) -> Result<Self::Value, E> {
+                if value.len() > NEG_FRAME_BYTES {
+                    return Err(E::custom("Negentropy frame limit"));
+                }
+                Ok(NegPayload::Raw(value.to_vec().into()))
+            }
+        }
+        deserializer.deserialize_any(Payload)
+    }
 }
 impl NegPayload {
     pub fn new(bytes: Vec<u8>, raw: bool) -> Self {

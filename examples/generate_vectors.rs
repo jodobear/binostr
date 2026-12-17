@@ -154,9 +154,9 @@ fn main() {
             "neg_msg_raw",
             binostr::protocol::Message::NegMsg(
                 "sync".into(),
-                binostr::protocol::NegPayload::new(vec![0x61, 0, 0xff], true),
+                binostr::protocol::NegPayload::new(vec![0x61], true),
             ),
-            serde_json::json!(["NEG-MSG", "sync", {"$binary_hex": "6100ff"}]),
+            serde_json::json!(["NEG-MSG", "sync", {"$binary_hex": "61"}]),
         ),
         (
             "neg_close",
