@@ -1,5 +1,7 @@
 # Benchmark methodology
 
+Real-WebSocket transport uses [transport profile](transport-profile.md) and [acceptance plan](transport-benchmark-plan.md). Existing codec tables retain original scope. Transport reports use actual negotiated compression, signed validation, final-store oracles and separate timing/allocation processes. Docker/netem results measured in emulated networks; unavailable metrics stay null. No production deployment inference.
+
 ## Question and unit of comparison
 
 Binostr compares complete, semantically equivalent Nostr events. Every codec must preserve all seven NIP-01 fields and arbitrary tag strings. NIP-01 JSON is the compatibility baseline; binary encodings are transport or storage representations and do not replace the canonical JSON used to compute an event ID.

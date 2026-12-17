@@ -17,9 +17,10 @@ Install `capnp`, `protoc`, and `flatc`, then run:
 
 ```bash
 cargo fmt --all -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test
-cargo run --release --example generate_vectors
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked --all-features --tests --examples
+cargo run --release --locked --example generate_vectors
+python3 -m unittest discover -s scripts -p test_transport_bench.py
 
 python3 -m venv .venv-interop
 .venv-interop/bin/pip install -r scripts/interop-requirements.txt
@@ -36,6 +37,8 @@ python3 scripts/record_criterion_run.py record my-host-YYYYMMDD run-1
 ```
 
 Repeat both benchmark commands and the export before recording `run-2` and `run-3` under the same new campaign label. The recorder refuses to combine different commits, dirty states, toolchains, hosts, corpus fingerprints, seeds, or Criterion profiles. Retain `target/criterion` locally when interpreting close results. Per-run confidence intervals and the three-run range are evidence, not proof that close ordering transfers to another host.
+
+Transport commands, pinned schema versions and measurement limits: [transport profile](docs/transport-profile.md). Run release smoke before transport changes land; privileged network campaigns remain local opt-in. Retain raw failures and captures outside source tree. Compare identical successful repetition blocks; no performance-order CI assertions.
 
 ## Pull requests
 

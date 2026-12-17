@@ -1,6 +1,6 @@
 # Controlled Nostr transport benchmark plan
 
-Status: execution authorized 2026-12-17. Nine-cell publish/fetch smoke and malformed-frame proof pass. Process orchestration and actual loopback capture proved; AUTH/COUNT and complete hex/raw reconciliation pass Rust-peer proofs. External source pins selected; prepared image identity/interoperability pending.
+Status: execution authorized 2026-12-17. Shared endpoints, workload suite, process/capture orchestration and external helpers implemented. Rust/independent-decoder proofs pass. Stock-strfry JSON off/reset interoperates; bidirectional takeover unsupported. Actual JSON/off FIPS 0–4-hop diagnostics pass. Clean-revision repeated campaigns and full network/publication gates remain open. See [implemented commands and limits](transport-profile.md).
 
 Question: does binary encoding improve Nostr transport efficiency under controlled conditions?
 
@@ -143,7 +143,7 @@ Create files only when owning slice needs them. Names below define intended owne
 
 ## Phases and acceptance gates
 
-Run phases in order after user resumes. Coherent Conventional Commits on feature branch; stage named files after reviewing diff. Keep implementation, evidence and owning docs together; no push/merge implied.
+Execution authorized. Record verified progress below. Coherent Conventional Commits on feature branch; stage named files after reviewing diff. Keep implementation, evidence and owning docs together; no push/merge implied.
 
 ### 1. Reproducible foundation and dependency proof
 
@@ -178,10 +178,10 @@ Gate: real validated round trip, nine cells, no codec-specific bypass/cache. Sma
 
 Files: private measurement code, orchestration/report script, focused script tests, methodology.
 
-- [ ] Record operation samples and client/relay CPU/RSS with stage boundaries above. Isolate logs/capture from endpoint allocator counters. Instrumented allocation variant runs separately; compatible build-input identity joins variants.
-- [ ] Count successful socket read/write lengths below compression, including short I/O; reconstruct WS frames rather than count write calls as packets. Capture flow/interface boundaries and retain handshake/control/ACK/retransmit totals.
-- [ ] Add measured throughput/tails, missing values/reasons and separate repetition/comparison keys. Add sync fields with phase 5. Stop/timeout preserves partial artifact and coverage failure.
-- [ ] Add one small known-packet accounting fixture with independent totals. Reject capture drops/inconsistent units and duplicate TX/RX inclusion.
+- [x] Record operation samples and client/relay CPU/RSS with stage boundaries above. Isolate logs/capture from endpoint allocator counters. Instrumented allocation variant runs separately; compatible build-input identity joins variants.
+- [x] Count successful socket read/write lengths below compression, including short I/O; reconstruct WS frames rather than count write calls as packets. Capture flow/interface boundaries and retain handshake/control/ACK/retransmit totals.
+- [x] Add measured throughput/tails, missing values/reasons and separate repetition/comparison keys. Add sync fields with phase 5. Stop/timeout preserves partial artifact and coverage failure.
+- [x] Add one small known-packet accounting fixture with independent totals. Reject capture drops/inconsistent units and duplicate TX/RX inclusion.
 
 Proof: known frames/packets reconcile despite short I/O and catch TX/RX duplication. Timeout/invalid/misrouted event cannot inflate useful throughput. Allocation join accepts declared variant, rejects different workload/dependencies. Aggregation rejects mixed codecs/PMD/hops; named-axis comparison accepts intended difference.
 
@@ -193,8 +193,8 @@ Files: shared protocol/filter owner, private session code, external-peer orchest
 
 - [x] Add NIP-42 AUTH kind/challenge/URL/time validation, acceptance/refusal and challenge renewal. Keep AUTH out of event delivery/storage.
 - [x] Add exact COUNT over same visible store/filter model, OR/dedup and refusal. Approximate/HLL extensions outside required Rust baseline; external approximate result explicitly separate.
-- [ ] Run same logical JSON workload against pinned stock strfry; probe IPv6 binding for `.fips` cases. Record actual AUTH values, validation/admission, persistence and cache settings. Restart/reset run-owned DB; never flush host-wide caches or bypass verification. Comparable policy subset required; storage/cache differences remain separate.
-- [ ] Probe PMD and protocol capabilities. Missing COUNT/AUTH/PMD mode yields unsupported cell; approximate count yields separate metric. No strfry patch or hidden proxy.
+- [x] Run same logical JSON workload against pinned stock strfry; probe IPv6 binding for `.fips` cases. Record actual AUTH values, validation/admission, persistence and cache settings. Restart/reset run-owned DB; never flush host-wide caches or bypass verification. Comparable policy subset required; storage/cache differences remain separate.
+- [x] Probe PMD and protocol capabilities. Missing COUNT/AUTH/PMD mode yields unsupported cell; approximate count yields separate metric. No strfry patch or hidden proxy.
 
 Proof: wrong AUTH kind/challenge/relay/time rejected; replay fails after reconnect; AUTH never broadcasts. Overlapping filters yield independently expected IDs/count. Shared JSON subset succeeds against stock strfry, with unsupported extensions visible.
 
@@ -208,7 +208,7 @@ Files: private reconciliation code, protocol vectors, Negentropy interoperabilit
 - [x] Keep standard hex across codecs. Add negotiated raw-byte fields with same underlying Negentropy raw-byte frame budget, ordering and limits; leave room for hex expansion in WS envelope cap. Payload encoding cannot change reconciliation algorithm/round count through a different budget.
 - [x] Discover differences, fetch missing events with bounded REQ, upload with EVENT/OK, validate received events and verify final sets. Include same-connection interleaved transfers.
 - [x] Measure filter/index build, NEG exchange, transfer and convergence, including overlap and other session overhead. Freeze finite-sync stored snapshots with policy-compatible union oracle; separate live updates. Empty/equal sets still execute real NEG exchange.
-- [ ] Cross-check standard JSON/hex exchange against compatible pinned stock strfry. Preserve unsupported-version evidence.
+- [x] Cross-check standard JSON/hex exchange against compatible pinned stock strfry. Preserve unsupported-version evidence.
 
 Proof: set differences match oracle, hex/raw use identical library messages before wrapper encoding. Equal timestamp is not event identity. Missing-event corruption/omission prevents success. Reconnect releases stale NEG state; resumed union verified after transfer, not just learned ID list.
 
@@ -218,10 +218,10 @@ Gate: complete validated convergence, not merely completed NEG exchange. Standar
 
 Files: private workload/session code, `transport.toml`, signed fixture manifest.
 
-- [ ] Implement workload table using shared operation runner. Add only missing kinds/fixtures; reuse existing corpus/category infrastructure.
-- [ ] Add fixed-rate mixed/live loads and bounded saturation/bulk runs. Record intended versus actual issue time, outstanding operations and recipient delivery counts.
-- [ ] Script subscription registration, controlled disconnect, reconnect/auth, catch-up and slow subscriber. Use protocol barriers/readiness, not arbitrary sleeps.
-- [ ] Freeze expected sets/counts before execution; preserve original event identity. Validate ciphertext provenance and outer signatures.
+- [x] Implement workload table using shared operation runner. Add only missing kinds/fixtures; reuse existing corpus/category infrastructure.
+- [x] Add finite mixed traffic, fixed-rate live loads and bounded saturation/bulk runs. Record intended versus actual issue time, outstanding operations and recipient delivery counts.
+- [x] Script subscription registration, controlled disconnect, reconnect/auth, catch-up and slow subscriber. Use protocol barriers/readiness, not arbitrary sleeps.
+- [x] Freeze expected sets/counts before execution; preserve original event identity. Validate ciphertext provenance and outer signatures.
 
 Proof: immediate EOSE/OK cannot race listener registration; live event arrives after EOSE; reconnect catches gap without counting duplicates as new work. Slow consumer produces observable backpressure/lag with bounded queues. Missing fixture/kind never silently substitutes filler.
 
@@ -251,7 +251,7 @@ Gate: real FIPS results for every hop 1–4 plus explicit zero-hop control, with
 
 Files: orchestration/report owner, config, `results/transport/`, README, methodology, CONTRIBUTING and CI.
 
-- [ ] Provide `python3 scripts/transport_bench.py doctor`, `setup`, `run --profile smoke`, `run --profile publication`, `report --campaign <path>`. These are planned interfaces, unavailable until implementation. Preflight prints pins, privileges, case count and missing capabilities without modifying host. Setup handles builds; timing run uses prepared artifacts.
+- [ ] Provide `python3 scripts/transport_bench.py doctor`, `setup`, `run --profile smoke`, `run --profile publication`, `report --campaign <path>`. Interfaces implemented; execution evidence remains separate. Preflight prints pins, privileges, case count and missing capabilities without modifying host. Setup handles builds; timing run uses prepared artifacts.
 - [ ] Smoke covers all nine basic cells and full sync in standard JSON/hex plus both binary codecs' hex/raw. Publication follows enumerated coverage, release builds, 5 s code warm-up/reset and at least 30 s streaming windows. Finite workloads need explicit completion/timeout; deterministic setup/teardown outside measured interval.
 - [ ] Run at least three independent repetitions per required cell. Randomize named-axis pairs within seeded blocks; isolate different cases and reset state. Predeclare repetitions before campaign; do not stop when desired ranking appears. Store failures and scheduling seed.
 - [ ] Three-run reports show points/median/range, with no significance claim. Confidence-interval campaigns predeclare at least ten independent paired blocks and method; resample block summaries, not correlated events. Predeclare minimum sample count for tail claims; retain estimates with low-sample label when unmet. Keep Criterion evidence separate.
@@ -286,5 +286,11 @@ It does not establish that binary transport improves a production relay. That re
 
 - [NIP-01](https://github.com/nostr-protocol/nips/blob/master/01.md), [NIP-42](https://github.com/nostr-protocol/nips/blob/master/42.md), [NIP-45](https://github.com/nostr-protocol/nips/blob/master/45.md), [NIP-77](https://github.com/nostr-protocol/nips/blob/master/77.md). Pin spec revisions alongside implementation evidence.
 - [RFC 7692](https://www.rfc-editor.org/rfc/rfc7692.html). Negotiated parameters and observed compressed messages both required.
-- FIPS source audited locally at clean `8494c53ff8b86392470190d4ec7f948bb63d76f5`: [static setup](https://github.com/jmcorgan/fips/blob/8494c53ff8b86392470190d4ec7f948bb63d76f5/testing/static/README.md), [chain](https://github.com/jmcorgan/fips/blob/8494c53ff8b86392470190d4ec7f948bb63d76f5/testing/static/configs/topologies/chain.yaml), [netem](https://github.com/jmcorgan/fips/blob/8494c53ff8b86392470190d4ec7f948bb63d76f5/testing/static/scripts/netem.sh). This is audit reference, not selected campaign pin. Recheck chosen revision's CLI, image build inputs and failure behavior.
+- FIPS source audited locally at clean `8494c53ff8b86392470190d4ec7f948bb63d76f5`: [static setup](https://github.com/jmcorgan/fips/blob/8494c53ff8b86392470190d4ec7f948bb63d76f5/testing/static/README.md), [chain](https://github.com/jmcorgan/fips/blob/8494c53ff8b86392470190d4ec7f948bb63d76f5/testing/static/configs/topologies/chain.yaml), [netem](https://github.com/jmcorgan/fips/blob/8494c53ff8b86392470190d4ec7f948bb63d76f5/testing/static/scripts/netem.sh). This is configured external campaign pin. Recheck chosen revision's CLI, image build inputs and failure behavior.
 - [Stock strfry](https://github.com/hoytech/strfry). Probe exact pinned capabilities, retain unmodified implementation.
+
+## Execution notes
+
+2026-12-17: encrypted fixtures use pinned nostr 0.44.8; no custom crypto. Live uses overlapping recipient filters, bounded fixed-rate offers and explicit overload. Idle/live/sync reconnects renew AUTH and reject stale NEG state. Final sync relay oracle runs after timed transport, avoiding extra full-union wire fetch. Raw UTF-8 byte strings exposed serde untagged coercion; explicit binary/text visitor and independent fixture now preserve type.
+
+External diagnostics proved actual 0–4-hop FIPS paths and constrained direct transport. New common-window sampler needs SYS_PTRACE for read-only owned namespace counters. Capture resources, tick resolution and unavailable samples remain visible. Full repeated/publication evidence pending; earlier development probes cannot substitute for clean-source campaigns.

@@ -25,7 +25,11 @@ Choose between them using the actual SDK language matrix—especially Swift, Kot
 
 The SDK should optimize **validated useful events per second under bounded memory**, not raw deserialization in isolation. Keep framing, codec, semantic validation, policy, and ownership as separate layers so a wire-format choice does not infect the entire event model. See [docs/sdk-design.md](docs/sdk-design.md).
 
-## Measured formats
+## Real-WebSocket transport experiment
+
+Benchmark-only Rust relay/client compares JSON, packed CBOR and MessagePack across off/takeover/reset compression, signed workloads and complete NIP-77 hex/raw transfers. Stock strfry reference and external FIPS 0–4-hop orchestration stay separate. [Commands and limits](docs/transport-profile.md), [acceptance plan](docs/transport-benchmark-plan.md). Controlled transport results cannot establish production relay gains.
+
+## Measured event formats
 
 | Category | Profiles |
 |---|---|
