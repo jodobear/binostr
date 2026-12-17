@@ -40,6 +40,7 @@ def run(args):
     baseline['negentropy_reply_frame_budget_bytes'] = 500000
     baseline['controlled_client_frame_limit_bytes'] = 4096
     baseline['sync_limit'] = 'stock large replies may exceed controlled client profile; no stock patch'
+    baseline['clock_ticks_per_second'] = os.sysconf('SC_CLK_TCK')
     bench.save(root / 'baseline.json', baseline)
     rows = []
     for repetition in range(args.repetitions):
@@ -85,6 +86,14 @@ def run(args):
                     after = out(['docker', 'exec', name, 'cat', '/proc/1/stat'])
                     row.update(strfry_stat_before=before, strfry_stat_after=after,
                                strfry_status=out(['docker', 'exec', name, 'cat', '/proc/1/status']))
+                    a, b = [text.rsplit(')', 1)[1].split() for text in (before, after)]
+                    ticks = baseline['clock_ticks_per_second']
+                    row['strfry_resources'] = {
+                        'user_ns': (int(b[11]) - int(a[11])) * 10**9 // ticks,
+                        'system_ns': (int(b[12]) - int(a[12])) * 10**9 // ticks,
+                        'cpu_resolution_ns': 10**9 // ticks,
+                        'peak_rss_bytes': next((int(line.split()[1]) * 1024 for line in row['strfry_status'].splitlines() if line.startswith('VmHWM:')), None),
+                        'scope': 'CPU before client container launch through exit; RSS lifetime includes setup'}
                     if client.returncode:
                         text = (directory / 'client.stderr').read_text()
                         row.update(error=text, outcome='unsupported' if 'negotiat' in text else 'failed')
