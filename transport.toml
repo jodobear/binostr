@@ -15,7 +15,7 @@ flatc = "23.5.26"
 event_count = 16
 repetitions = 1
 timeout_seconds = 15
-scenarios = ["publish_fetch", "auth_count", "sync:90:hex", "sync:90:raw"]
+scenarios = ["publish_fetch", "auth_count", "mixed", "kind:0", "kind:1", "kind:3", "kind:4", "kind:7", "kind:10002", "kind:30023", "kind:1059", "filters:1", "filters:64", "filters:1024", "live:1", "live:16", "live:64", "reconnect", "reconnect:idle", "reconnect:sync", "reconnect:sync:raw", "bulk", "sync:empty:hex", "sync:empty:raw", "sync:0:hex", "sync:0:raw", "sync:50:hex", "sync:50:raw", "sync:90:hex", "sync:90:raw", "sync:99:hex", "sync:99:raw", "sync:100:hex", "sync:100:raw"]
 
 [profiles.publication]
 event_count = 1000
@@ -23,6 +23,7 @@ repetitions = 3
 warmup_seconds = 5
 measurement_seconds = 30
 timeout_seconds = 120
+scenarios = ["publish_fetch", "auth_count", "mixed", "kind:0", "kind:1", "kind:3", "kind:4", "kind:7", "kind:10002", "kind:30023", "kind:1059", "filters:1", "filters:64", "filters:1024", "live:1", "live:16", "live:64", "reconnect", "reconnect:idle", "reconnect:sync", "reconnect:sync:raw", "sync:empty:hex", "sync:empty:raw", "sync:0:hex", "sync:0:raw", "sync:50:hex", "sync:50:raw", "sync:90:hex", "sync:90:raw", "sync:99:hex", "sync:99:raw", "sync:100:hex", "sync:100:raw", "bulk:1000", "bulk:10000", "bulk:50000"]
 
 [external.fips]
 repository = "https://github.com/jmcorgan/fips.git"

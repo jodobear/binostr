@@ -73,6 +73,8 @@ hyper = { version = "1.11", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 negentropy = "=0.5.3"
 libc = "0.2"
+# Fixture construction/decryption only; no custom NIP-04/44 encryption.
+nostr = { version = "=0.44.8", default-features = false, features = ["std", "nip04", "nip44", "nip59"] }
 
 [features]
 allocation-instrumentation = []

@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 pub const SEED: u64 = 0x4249_4e4f_5354_5201;
 pub const EPOCH: i64 = 1_700_000_000;
 
+pub fn secret_bytes(seed: u64, index: u64) -> [u8; 32] {
+    Sha256::digest([seed.to_be_bytes(), index.to_be_bytes()].concat()).into()
+}
+
 pub fn signed(
     seed: u64,
     index: u64,
@@ -16,8 +20,7 @@ pub fn signed(
     tags: Vec<Vec<String>>,
     epoch: i64,
 ) -> NostrEvent {
-    let key_bytes: [u8; 32] =
-        Sha256::digest([seed.to_be_bytes(), index.to_be_bytes()].concat()).into();
+    let key_bytes = secret_bytes(seed, index);
     let key = SecretKey::from_byte_array(key_bytes).expect("deterministic fixture secret is valid");
     let secp = Secp256k1::new();
     let pair = Keypair::from_secret_key(&secp, &key);
@@ -62,6 +65,24 @@ pub fn fingerprint(events: &[NostrEvent]) -> String {
         hash.update(event.id);
     }
     hex::encode(hash.finalize())
+}
+
+#[derive(serde::Serialize)]
+pub struct SetSummary {
+    pub events: usize,
+    pub id_set_sha256: String,
+}
+pub fn set_summary(mut ids: Vec<[u8; 32]>) -> SetSummary {
+    ids.sort_unstable();
+    ids.dedup();
+    let mut hash = Sha256::new();
+    for id in &ids {
+        hash.update(id);
+    }
+    SetSummary {
+        events: ids.len(),
+        id_set_sha256: hex::encode(hash.finalize()),
+    }
 }
 
 #[cfg(test)]

@@ -18,30 +18,48 @@ pub struct Session {
     pub created: std::time::Instant,
 }
 
+#[derive(serde::Serialize)]
+pub struct Metrics {
+    pub sync_duration_ns: u128,
+    pub index_duration_ns: u128,
+    pub neg_exchange_wall_ns: u128,
+    pub transfer_duration_ns: u128,
+    pub stage_note: &'static str,
+    pub upload_events: usize,
+    pub download_events: usize,
+    pub validated_union_events: usize,
+    pub neg_application_tx_bytes: usize,
+    pub neg_application_rx_bytes: usize,
+    pub transfer_application_tx_bytes: usize,
+    pub transfer_application_rx_bytes: usize,
+    pub library_messages_hex: Vec<String>,
+    pub transcript_retained: bool,
+    pub payload_profile: &'static str,
+}
+
 pub async fn client<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send + 'static>(
     ws: &mut yawc::WebSocket<S>,
     format: binostr::stats::Format,
     mut local: super::session::Store,
-    expected: &[NostrEvent],
+    oracle: &std::collections::BTreeMap<[u8; 32], &NostrEvent>,
     raw: bool,
-) -> Result<serde_json::Value> {
+) -> Result<Metrics> {
     use super::session::{receive, send};
     use binostr::protocol::{Filter, Message, NegPayload};
-    use std::{
-        collections::{BTreeMap, BTreeSet},
-        time::Instant,
-    };
-    let oracle: BTreeMap<_, _> = expected.iter().map(|e| (e.id, e)).collect();
+    use std::{collections::BTreeSet, time::Instant};
     let start = Instant::now();
     let mut engine = engine(&local.select(&[Filter::default()]))?;
     let index_ns = start.elapsed().as_nanos();
     let mut query = engine.initiate()?;
     let (mut neg_tx, mut neg_rx, mut transfer_tx, mut transfer_rx) = (0, 0, 0, 0);
     let (mut have_all, mut need_all) = (BTreeSet::new(), BTreeSet::new());
+    let keep_transcript = cfg!(test) || std::env::var_os("BINOSTR_NEG_TRANSCRIPT").is_some();
     let mut transcript = Vec::new();
     let mut transfer_ns = 0;
     for round in 0..1024 {
-        transcript.push(hex::encode(&query));
+        if keep_transcript {
+            transcript.push(hex::encode(&query));
+        }
         let payload = NegPayload::new(query, raw);
         let message = if round == 0 {
             Message::NegOpen("sync".into(), Filter::default(), payload)
@@ -58,7 +76,9 @@ pub async fn client<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Se
             return Err("NEG profile/id mismatch".into());
         }
         let response = payload.bytes()?;
-        transcript.push(hex::encode(&response));
+        if keep_transcript {
+            transcript.push(hex::encode(&response));
+        }
         let (mut have, mut need) = (Vec::new(), Vec::new());
         let next = engine.reconcile_with_ids(&response, &mut have, &mut need)?;
         let have: BTreeSet<_> = have.into_iter().map(|id| id.to_bytes()).collect();
@@ -142,42 +162,22 @@ pub async fn client<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Se
     if local_ids != oracle.keys().copied().collect() {
         return Err("client did not converge".into());
     }
-    transfer_tx += send(
-        ws,
-        format,
-        &Message::Req("verify".into(), vec![Filter::default()]),
-    )
-    .await?;
-    let mut seen = BTreeSet::new();
-    loop {
-        let (reply, bytes) = receive(ws, format).await?;
-        transfer_rx += bytes;
-        match reply {
-            Message::Event(sub, event) if sub == "verify" => {
-                binostr::validation::validate(&event, &Default::default())?;
-                if !seen.insert(event.id)
-                    || oracle
-                        .get(&event.id)
-                        .is_none_or(|original| **original != event)
-                {
-                    return Err("relay convergence mismatch".into());
-                }
-            }
-            Message::Eose(sub) if sub == "verify" => break,
-            _ => return Err("unexpected convergence reply".into()),
-        }
-    }
-    if seen != local_ids {
-        return Err("relay did not converge".into());
-    }
-    transfer_tx += send(ws, format, &Message::Close("verify".into())).await?;
-    Ok(
-        serde_json::json!({"sync_duration_ns": start.elapsed().as_nanos(), "index_duration_ns": index_ns,
-        "neg_exchange_wall_ns": exchange_ns, "transfer_duration_ns": transfer_ns,
-        "stage_note": "NEG exchange includes interleaved transfers; convergence fetch included in total",
-        "upload_events": have_all.len(), "download_events": need_all.len(), "validated_union_events": seen.len(),
-        "neg_application_tx_bytes": neg_tx, "neg_application_rx_bytes": neg_rx,
-        "transfer_application_tx_bytes": transfer_tx, "transfer_application_rx_bytes": transfer_rx,
-        "library_messages_hex": transcript, "payload_profile": if raw { "experimental_raw" } else { "nip77_hex" }}),
-    )
+    Ok(Metrics {
+        sync_duration_ns: start.elapsed().as_nanos(),
+        index_duration_ns: index_ns,
+        neg_exchange_wall_ns: exchange_ns,
+        transfer_duration_ns: transfer_ns,
+        stage_note:
+            "NEG exchange includes interleaved transfers; final store oracle outside transport",
+        upload_events: have_all.len(),
+        download_events: need_all.len(),
+        validated_union_events: local_ids.len(),
+        neg_application_tx_bytes: neg_tx,
+        neg_application_rx_bytes: neg_rx,
+        transfer_application_tx_bytes: transfer_tx,
+        transfer_application_rx_bytes: transfer_rx,
+        library_messages_hex: transcript,
+        transcript_retained: keep_transcript,
+        payload_profile: if raw { "experimental_raw" } else { "nip77_hex" },
+    })
 }

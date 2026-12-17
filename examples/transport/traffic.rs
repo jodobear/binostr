@@ -19,12 +19,15 @@ pub struct Direction {
     pub handshake: Option<String>,
     pub frames: u64,
     pub compressed_frames: u64,
+    pub data_messages: u64,
     pub payload_bytes: u64,
     pub error: Option<String>,
     #[serde(skip)]
     pending: BytesMut,
     #[serde(skip)]
     pub samples: Vec<(bool, Vec<u8>)>,
+    #[serde(skip)]
+    pub capture_samples: bool,
 }
 
 impl Direction {
@@ -82,7 +85,11 @@ impl Direction {
             self.frames += 1;
             self.payload_bytes += len;
             self.compressed_frames += u64::from(first & 64 != 0);
-            if (first & 15 == 1 || first & 15 == 2) && self.samples.len() < 4 {
+            self.data_messages += u64::from(matches!(first & 15, 1 | 2));
+            if self.capture_samples
+                && (first & 15 == 1 || first & 15 == 2)
+                && self.samples.len() < 4
+            {
                 let mut payload = frame[header..].to_vec();
                 if masked {
                     let key = &frame[header - 4..header];
@@ -100,6 +107,7 @@ impl Direction {
 pub struct Traffic {
     pub local_addr: String,
     pub peer_addr: String,
+    pub close_outcome: Option<String>,
     pub tx: Direction,
     pub rx: Direction,
 }
@@ -173,7 +181,10 @@ mod tests {
     use super::*;
     #[test]
     fn short_io_and_mask_do_not_duplicate_bytes() {
-        let mut d = Direction::default();
+        let mut d = Direction {
+            capture_samples: true,
+            ..Default::default()
+        };
         d.observe(b"HTTP/1.1 101 Switching Protocols\r\n\r\n");
         let frame = [0x81, 0x82, 1, 2, 3, 4, b'h' ^ 1, b'i' ^ 2];
         for byte in frame {

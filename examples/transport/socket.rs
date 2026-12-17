@@ -46,36 +46,64 @@ impl Compression {
         }
     }
     pub fn verify(self, stats: &Observations) -> Result<()> {
-        let guard = stats.lock().unwrap();
-        let response = guard
-            .rx
-            .handshake
-            .as_deref()
-            .ok_or("missing response")?
-            .to_lowercase();
-        let header = response
-            .lines()
-            .find(|line| line.starts_with("sec-websocket-extensions:"));
-        match self {
-            Self::Off if header.is_some() => {
-                return Err("unexpected compression negotiation".into())
+        let header = response_header(stats, "sec-websocket-extensions")?;
+        if self == Self::Off {
+            return if header.is_none() {
+                Ok(())
+            } else {
+                Err("unexpected extension negotiation".into())
+            };
+        }
+        let header = header.ok_or("permessage-deflate not negotiated")?;
+        let mut tokens = header.split(';').map(str::trim);
+        if tokens.next() != Some("permessage-deflate") || header.contains(',') {
+            return Err(format!("unexpected extension negotiation: {header}").into());
+        }
+        let mut parameters = std::collections::BTreeMap::new();
+        for token in tokens {
+            let (name, value) = token
+                .split_once('=')
+                .map_or((token, None), |(name, value)| {
+                    (name.trim(), Some(value.trim()))
+                });
+            if parameters.insert(name, value).is_some() {
+                return Err("duplicate PMD parameter".into());
             }
-            Self::Off => {}
-            mode => {
-                let header = header.ok_or("permessage-deflate not negotiated")?;
-                if !header.contains("permessage-deflate") {
-                    return Err("wrong extension".into());
-                }
-                let reset = mode == Self::Reset;
-                if header.contains("client_no_context_takeover") != reset
-                    || header.contains("server_no_context_takeover") != reset
-                {
-                    return Err("context takeover negotiation differs from requested mode".into());
-                }
+            match (name, value) {
+                ("client_no_context_takeover" | "server_no_context_takeover", None) => {}
+                ("client_max_window_bits" | "server_max_window_bits", Some("15")) => {}
+                _ => return Err(format!("unsupported PMD parameter: {header}").into()),
             }
+        }
+        let reset = self == Self::Reset;
+        if parameters.contains_key("client_no_context_takeover") != reset
+            || parameters.contains_key("server_no_context_takeover") != reset
+        {
+            return Err(format!(
+                "context takeover negotiation differs from requested mode: {header}"
+            )
+            .into());
         }
         Ok(())
     }
+}
+
+fn response_header(stats: &Observations, name: &str) -> Result<Option<String>> {
+    let guard = stats.lock().unwrap();
+    let response = guard
+        .rx
+        .handshake
+        .as_deref()
+        .ok_or("missing upgrade response")?;
+    let mut matches = response
+        .lines()
+        .filter_map(|line| line.split_once(':'))
+        .filter(|(key, _)| key.eq_ignore_ascii_case(name));
+    let value = matches.next().map(|(_, value)| value.trim().to_string());
+    if matches.next().is_some() {
+        return Err("duplicate upgrade header".into());
+    }
+    Ok(value)
 }
 
 pub async fn connect_profile(
@@ -88,7 +116,11 @@ pub async fn connect_profile(
         return Err("only ws:// supported".into());
     }
     let stream = TcpStream::connect((
-        parsed.host().ok_or("missing host")?,
+        parsed
+            .host()
+            .ok_or("missing host")?
+            .trim_start_matches('[')
+            .trim_end_matches(']'),
         parsed.port_u16().unwrap_or(80),
     ))
     .await?;
@@ -101,18 +133,7 @@ pub async fn connect_profile(
         .await?;
     compression.verify(&stats)?;
     if let Some(profile) = profile {
-        let header = format!("sec-websocket-protocol: {profile}");
-        if !stats
-            .lock()
-            .unwrap()
-            .rx
-            .handshake
-            .as_deref()
-            .unwrap_or("")
-            .to_lowercase()
-            .lines()
-            .any(|line| line == header)
-        {
+        if response_header(&stats, "sec-websocket-protocol")?.as_deref() != Some(profile) {
             return Err("binary profile not negotiated".into());
         }
     }

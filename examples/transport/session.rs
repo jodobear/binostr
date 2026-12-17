@@ -81,7 +81,10 @@ pub struct Store {
     bytes: usize,
 }
 impl Store {
-    fn charge(event: &NostrEvent) -> usize {
+    pub fn summary(&self) -> dataset::SetSummary {
+        dataset::set_summary(self.events.keys().copied().collect())
+    }
+    pub(super) fn charge(event: &NostrEvent) -> usize {
         std::mem::size_of::<NostrEvent>()
             + event.content.len()
             + event
@@ -176,13 +179,31 @@ pub async fn relay<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
 }
 
 pub async fn relay_with<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
-    mut ws: WebSocket<S>,
+    ws: WebSocket<S>,
     format: Format,
-    mut store: Store,
+    store: Store,
     auth_url: Option<String>,
     raw: bool,
 ) -> Result<()> {
-    let mut subscriptions = BTreeMap::<String, Vec<Filter>>::new();
+    relay_shared(
+        ws,
+        format,
+        std::sync::Arc::new(super::shared::Shared::new(store)),
+        auth_url,
+        raw,
+    )
+    .await
+}
+pub async fn relay_shared<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+    mut ws: WebSocket<S>,
+    format: Format,
+    shared: std::sync::Arc<super::shared::Shared>,
+    auth_url: Option<String>,
+    raw: bool,
+) -> Result<()> {
+    let mut subscriptions = BTreeMap::<String, (Vec<Filter>, u64)>::new();
+    let mut updates =
+        None::<tokio::sync::broadcast::Receiver<std::sync::Arc<super::shared::Notice>>>;
     let mut neg = BTreeMap::<String, super::reconcile::Session>::new();
     let challenge = format!("{:032x}", rand::random::<u128>());
     let mut authenticated = auth_url.is_none();
@@ -190,8 +211,18 @@ pub async fn relay_with<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
         send(&mut ws, format, &Message::AuthChallenge(challenge.clone())).await?;
     }
     loop {
-        let frame =
-            tokio::time::timeout(std::time::Duration::from_secs(30), ws.next_frame()).await??;
+        let frame = tokio::select! {
+            result = tokio::time::timeout(std::time::Duration::from_secs(30), ws.next_frame()) => result??,
+            update = async { updates.as_mut().expect("active subscription owns receiver").recv().await }, if !subscriptions.is_empty() => {
+                let notice = update.map_err(|error| format!("live feed lag/closed: {error}"))?;
+                for (id, (filters, watermark)) in &subscriptions {
+                    if notice.sequence > *watermark && filters.iter().any(|f| f.matches(&notice.event)) {
+                        send(&mut ws, format, &Message::Event(id.clone(), notice.event.clone())).await?;
+                    }
+                }
+                continue;
+            }
+        };
         neg.retain(|_, session| session.created.elapsed().as_secs() < 30);
         if frame.opcode() == OpCode::Close {
             // Yawc flushes its queued close reply on the next read poll.
@@ -235,23 +266,15 @@ pub async fn relay_with<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
             Message::Publish(event) => {
                 let id = event.id_hex();
                 let outcome = if authenticated {
-                    store.insert(event.clone())
+                    shared.publish(event)
                 } else {
                     Err("auth-required: authenticate first".into())
                 };
-                let (accepted, reason, live) = match outcome {
-                    Ok(fresh) => (true, String::new(), fresh),
-                    Err(error) => (false, format!("invalid: {error}"), false),
+                let (accepted, reason) = match outcome {
+                    Ok(_) => (true, String::new()),
+                    Err(error) => (false, format!("invalid: {error}")),
                 };
                 send(&mut ws, format, &Message::Ok(id, accepted, reason)).await?;
-                if live {
-                    for (sub, filters) in &subscriptions {
-                        if filters.iter().any(|filter| filter.matches(&event)) {
-                            send(&mut ws, format, &Message::Event(sub.clone(), event.clone()))
-                                .await?;
-                        }
-                    }
-                }
             }
             Message::Req(id, filters) => {
                 if !authenticated {
@@ -269,21 +292,28 @@ pub async fn relay_with<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
                 {
                     return Err("subscription limit".into());
                 }
-                for event in store.select(&filters) {
+                if updates.is_none() {
+                    updates = Some(shared.subscribe());
+                }
+                let (history, watermark) = shared.snapshot(&filters);
+                for event in history {
                     send(&mut ws, format, &Message::Event(id.clone(), event)).await?;
                 }
                 send(&mut ws, format, &Message::Eose(id.clone())).await?;
-                subscriptions.insert(id, filters);
+                subscriptions.insert(id, (filters, watermark));
             }
             Message::Close(id) => {
                 subscriptions.remove(&id);
+                if subscriptions.is_empty() {
+                    updates = None;
+                }
             }
             Message::Count(id, filters) => {
                 let response = if authenticated {
                     Message::CountResult(
                         id,
                         CountResponse {
-                            count: store.select(&filters).len() as u64,
+                            count: shared.snapshot(&filters).0.len() as u64,
                             approximate: None,
                         },
                     )
@@ -301,7 +331,7 @@ pub async fn relay_with<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
                     if matches!(payload, NegPayload::Raw(_)) != raw {
                         return Err("blocked: payload profile mismatch".into());
                     }
-                    let mut engine = super::reconcile::engine(&store.select(&[filter]))?;
+                    let mut engine = super::reconcile::engine(&shared.snapshot(&[filter]).0)?;
                     let response = engine.reconcile(&payload.bytes()?)?;
                     Ok((engine, response))
                 })();
@@ -472,42 +502,92 @@ pub async fn client_case(
     if case.raw && format == Format::Json {
         return Err("JSON raw profile unsupported".into());
     }
+    if case.reconnect {
+        return super::lifecycle::reconnect(url, format, compression, &case).await;
+    }
     if case.overlap.is_some() {
         return sync_client(url, format, compression, &case).await;
+    }
+    if case.clients > 0 {
+        return super::lifecycle::live(url, format, compression, &case).await;
     }
     if count == 0 || count > 50_000 {
         return Err("count must be 1..=50000".into());
     }
     let events = &case.events;
+    let expected_ids = case.query_ids();
     let expected: BTreeMap<_, _> = events
         .iter()
-        .filter(|e| case.filters.iter().any(|filter| filter.matches(e)))
+        .filter(|e| expected_ids.contains(&e.id))
         .map(|e| (e.id, e))
         .collect();
     let mut latencies = Vec::with_capacity(count);
+    let expected_store = dataset::set_summary(events.iter().map(|event| event.id).collect());
+    super::resources::start_barrier()?;
     let measured = super::resources::Measurement::start();
     let measurement_start = Instant::now();
     let (mut ws, stats): (_, Observations) =
         socket::connect_profile(url, compression, profile(format)).await?;
     let (mut app_tx, mut app_rx) = (0, 0);
     let auth_transcript = if case.auth {
-        Some(authenticate(&mut ws, format, url).await?)
+        let (transcript, tx, rx) = authenticate(&mut ws, format, url).await?;
+        app_tx += tx;
+        app_rx += rx;
+        Some(transcript)
     } else {
         None
     };
     let start = Instant::now();
-    for event in events {
-        let sent = Instant::now();
-        app_tx += send(&mut ws, format, &Message::Publish(event.clone())).await?;
-        let (reply, len) = receive(&mut ws, format).await?;
-        app_rx += len;
-        if reply != Message::Ok(event.id_hex(), true, String::new()) {
-            return Err(format!("publish not accepted: {reply:?}").into());
+    for batch in events.chunks(case.publish_window) {
+        let mut starts = Vec::with_capacity(batch.len());
+        for event in batch {
+            starts.push(Instant::now());
+            app_tx += send(&mut ws, format, &Message::Publish(event.clone())).await?;
         }
-        latencies.push(sent.elapsed().as_nanos() as u64);
+        for (event, sent) in batch.iter().zip(starts) {
+            let (reply, len) = receive(&mut ws, format).await?;
+            app_rx += len;
+            if !matches!(reply, Message::Ok(id, true, _) if id == event.id_hex()) {
+                return Err("publish not accepted".into());
+            }
+            latencies.push(sent.elapsed().as_nanos() as u64);
+        }
+        if case.name == "mixed" {
+            let id = batch.last().expect("nonempty chunk").id_hex();
+            app_tx += send(
+                &mut ws,
+                format,
+                &Message::Req(
+                    "interleaved".into(),
+                    vec![Filter {
+                        ids: Some(vec![id]),
+                        ..Default::default()
+                    }],
+                ),
+            )
+            .await?;
+            let (reply, bytes) = receive(&mut ws, format).await?;
+            app_rx += bytes;
+            match reply {
+                Message::Event(sub, event)
+                    if sub == "interleaved" && &event == batch.last().unwrap() =>
+                {
+                    validation::validate(&event, &Default::default())?
+                }
+                _ => return Err("mixed query oracle mismatch".into()),
+            }
+            let (reply, bytes) = receive(&mut ws, format).await?;
+            app_rx += bytes;
+            if reply != Message::Eose("interleaved".into()) {
+                return Err("mixed EOSE missing".into());
+            }
+            app_tx += send(&mut ws, format, &Message::Close("interleaved".into())).await?;
+        }
     }
     let publish_ns = start.elapsed().as_nanos();
+    let mut count_ns = None;
     if case.auth {
+        let count_start = Instant::now();
         app_tx += send(
             &mut ws,
             format,
@@ -516,17 +596,11 @@ pub async fn client_case(
         .await?;
         let (reply, len) = receive(&mut ws, format).await?;
         app_rx += len;
-        if reply
-            != Message::CountResult(
-                "count".into(),
-                CountResponse {
-                    count: count as u64,
-                    approximate: None,
-                },
-            )
+        if !matches!(reply, Message::CountResult(id, response) if id == "count" && response.count == count as u64 && response.approximate != Some(true))
         {
-            return Err("COUNT oracle mismatch".into());
+            return Err("COUNT oracle mismatch or approximate result".into());
         }
+        count_ns = Some(count_start.elapsed().as_nanos());
     }
     let requested = Instant::now();
     app_tx += send(&mut ws, format, &Message::Req("bulk".into(), case.filters)).await?;
@@ -561,34 +635,75 @@ pub async fn client_case(
     }
     let measurement_ns = measurement_start.elapsed().as_nanos();
     let resources = measured.finish();
+    let auth_transcript = auth_transcript.map(super::auth::Transcript::into_json);
+    let mut kind_counts = BTreeMap::<u16, usize>::new();
+    for event in events {
+        *kind_counts.entry(event.kind).or_default() += 1;
+    }
     Ok(serde_json::json!({
         "schema_version": 1, "scenario": case.name, "evidence": "measured", "outcome": "success", "auth_transcript": auth_transcript,
-        "codec": format.short_name(), "compression": compression.name(), "seed": dataset::SEED,
-        "event_count": count, "corpus_id_sha256": dataset::fingerprint(events), "validated_deliveries": seen.len(),
+        "codec": format.short_name(), "compression": compression.name(), "seed": dataset::SEED, "expected_store": expected_store,
+        "event_count": count, "corpus_id_sha256": dataset::fingerprint(events), "validated_deliveries": seen.len(), "validated_unique_events": expected_store.events,
         "publish_duration_ns": publish_ns, "fetch_duration_ns": request_ns, "publish_latency_ns": latencies,
+        "count_duration_ns": count_ns, "kind_counts": kind_counts,
         "application_tx_bytes": app_tx, "application_rx_bytes": app_rx, "traffic": *stats.lock().unwrap(),
         "network_bytes": null, "packets": null, "unavailable_reason": "packet capture not attached", "resources": resources,
         "measurement_duration_ns": measurement_ns, "resource_window": "connect through validated fetch and close handshake; report construction excluded",
     }))
 }
 
-async fn authenticate<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+pub async fn authenticate<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
     ws: &mut WebSocket<S>,
     format: Format,
     url: &str,
-) -> Result<serde_json::Value> {
-    let (message, _) = receive(ws, format).await?;
-    let Message::AuthChallenge(challenge) = message else {
-        return Err("AUTH challenge missing".into());
-    };
+) -> Result<(super::auth::Transcript, usize, usize)> {
+    let start = Instant::now();
+    // Also supports stock relays that issue challenges on a restricted read.
+    let mut tx = send(
+        ws,
+        format,
+        &Message::Req(
+            "auth-probe".into(),
+            vec![Filter {
+                kinds: Some(vec![4]),
+                ..Default::default()
+            }],
+        ),
+    )
+    .await?;
+    let mut rx = 0;
+    let mut challenge = None;
+    let mut closed = false;
+    for _ in 0..2 {
+        let (message, bytes) = receive(ws, format).await?;
+        rx += bytes;
+        match message {
+            Message::AuthChallenge(value) => challenge = Some(value),
+            Message::Closed(id, _) if id == "auth-probe" => closed = true,
+            _ => return Err("AUTH challenge/refusal missing".into()),
+        }
+    }
+    if !closed {
+        return Err("AUTH probe was not refused".into());
+    }
+    let challenge = challenge.ok_or("AUTH challenge missing")?;
     let event = super::auth::event(url, &challenge);
-    send(ws, format, &Message::Auth(event.clone())).await?;
-    if !matches!(receive(ws, format).await?.0, Message::Ok(id, true, _) if id == event.id_hex()) {
+    tx += send(ws, format, &Message::Auth(event.clone())).await?;
+    let (reply, bytes) = receive(ws, format).await?;
+    rx += bytes;
+    if !matches!(reply, Message::Ok(id, true, _) if id == event.id_hex()) {
         return Err("AUTH refused".into());
     }
-    Ok(
-        serde_json::json!({"challenge": challenge, "url": url, "event": binostr::event::NostrEventJson::from(&event)}),
-    )
+    Ok((
+        super::auth::Transcript {
+            challenge,
+            url: url.into(),
+            event,
+            duration_ns: start.elapsed().as_nanos(),
+        },
+        tx,
+        rx,
+    ))
 }
 
 async fn sync_client(
@@ -598,11 +713,14 @@ async fn sync_client(
     case: &super::workload::Case,
 ) -> Result<serde_json::Value> {
     let local = case.initial(false)?;
+    let oracle = case.events.iter().map(|event| (event.id, event)).collect();
+    let expected_store = dataset::set_summary(case.events.iter().map(|event| event.id).collect());
+    super::resources::start_barrier()?;
     let measured = super::resources::Measurement::start();
     let start = Instant::now();
     let (mut ws, traffic) =
         socket::connect_profile(url, compression, raw_profile(format, case.raw)).await?;
-    let sync = super::reconcile::client(&mut ws, format, local, &case.events, case.raw).await?;
+    let sync = super::reconcile::client(&mut ws, format, local, &oracle, case.raw).await?;
     ws.send(Frame::close(yawc::close::CloseCode::Normal, b""))
         .await?;
     if ws.next_frame().await?.opcode() != OpCode::Close {
@@ -613,8 +731,9 @@ async fn sync_client(
     Ok(
         serde_json::json!({"schema_version": 1, "scenario": case.name, "codec": format.short_name(),
         "compression": compression.name(), "seed": dataset::SEED, "event_count": case.events.len(),
-        "corpus_id_sha256": dataset::fingerprint(&case.events), "evidence": "measured", "outcome": "success",
-        "validated_deliveries": sync["validated_union_events"], "sync": sync, "traffic": *traffic.lock().unwrap(),
-        "resources": resources, "measurement_duration_ns": duration}),
+        "corpus_id_sha256": dataset::fingerprint(&case.events), "evidence": "measured", "outcome": "pending_store_oracle", "expected_store": expected_store,
+        "validated_deliveries": sync.download_events, "validated_unique_events": sync.download_events + sync.upload_events, "converged_union_events": sync.validated_union_events, "sync": sync, "traffic": *traffic.lock().unwrap(),
+        "resources": resources, "measurement_duration_ns": duration,
+        "requested_overlap_percent": case.overlap, "initial_intersection_events": case.events.len() * case.overlap.unwrap_or(0) / 100, "initial_union_events": case.events.len()}),
     )
 }

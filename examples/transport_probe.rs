@@ -36,6 +36,11 @@ async fn probe(mode: Compression) -> Result<serde_json::Value> {
         Ok::<_, socket::Error>(())
     });
     let (mut ws, stats) = socket::connect_profile(&url, mode, None).await?;
+    {
+        let mut stats = stats.lock().unwrap();
+        stats.tx.capture_samples = true;
+        stats.rx.capture_samples = true;
+    }
     let mut payload = vec![0; 8192];
     rand::rngs::StdRng::seed_from_u64(42).fill_bytes(&mut payload);
     for _ in 0..2 {
@@ -116,7 +121,8 @@ async fn main() -> Result<()> {
     }
     println!(
         "{}",
-        serde_json::json!({"fixture_id_sha256": dataset::fingerprint(&events), "negentropy_missing_ids_verified": true})
+        serde_json::json!({"fixture_id_sha256": dataset::fingerprint(&events), "negentropy_missing_ids_verified": true,
+            "union": dataset::set_summary(events.iter().map(|event| event.id).collect())})
     );
     for mode in Compression::ALL {
         let report =

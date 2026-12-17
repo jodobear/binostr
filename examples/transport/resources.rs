@@ -1,6 +1,36 @@
 //! Endpoint process counters. Allocation instrumentation is a separate build.
 use serde::Serialize;
 
+pub fn start_barrier() -> std::io::Result<()> {
+    use std::io::{Read, Write};
+    if std::env::var("BINOSTR_START_BARRIER").as_deref() == Ok("1") {
+        println!(
+            "{}",
+            serde_json::json!({"ready": "fixtures and oracle prepared"})
+        );
+        std::io::stdout().flush()?;
+        std::io::stdin().read_exact(&mut [0u8])?;
+    }
+    Ok(())
+}
+
+pub fn monotonic_ns() -> std::io::Result<u64> {
+    #[cfg(unix)]
+    {
+        let mut value = std::mem::MaybeUninit::<libc::timespec>::uninit();
+        if unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, value.as_mut_ptr()) } != 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        let value = unsafe { value.assume_init() };
+        Ok(value.tv_sec as u64 * 1_000_000_000 + value.tv_nsec as u64)
+    }
+    #[cfg(not(unix))]
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "host CLOCK_MONOTONIC unavailable",
+    ))
+}
+
 #[derive(Serialize)]
 pub struct Usage {
     pub user_ns: u64,

@@ -38,3 +38,16 @@ pub fn check(event: &NostrEvent, url: &str, challenge: &str, now: i64) -> Result
     }
     Ok(())
 }
+
+pub struct Transcript {
+    pub challenge: String,
+    pub url: String,
+    pub event: NostrEvent,
+    pub duration_ns: u128,
+}
+impl Transcript {
+    pub fn into_json(self) -> serde_json::Value {
+        serde_json::json!({"challenge": self.challenge, "url": self.url,
+            "event": binostr::event::NostrEventJson::from(&self.event), "duration_ns": self.duration_ns})
+    }
+}
