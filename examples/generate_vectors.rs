@@ -84,6 +84,56 @@ fn main() {
         );
     }
     fs::create_dir_all("vectors").unwrap();
+    let messages = [
+        (
+            "publish",
+            binostr::protocol::Message::Publish(event.clone()),
+            serde_json::json!(["EVENT", binostr::event::NostrEventJson::from(&event)]),
+        ),
+        (
+            "delivery",
+            binostr::protocol::Message::Event("sub".into(), event.clone()),
+            serde_json::json!(["EVENT", "sub", binostr::event::NostrEventJson::from(&event)]),
+        ),
+        (
+            "request",
+            binostr::protocol::Message::Req("sub".into(), vec![Default::default()]),
+            serde_json::json!(["REQ", "sub", {}]),
+        ),
+        (
+            "ok",
+            binostr::protocol::Message::Ok(event.id_hex(), true, String::new()),
+            serde_json::json!(["OK", event.id_hex(), true, ""]),
+        ),
+        (
+            "eose",
+            binostr::protocol::Message::Eose("sub".into()),
+            serde_json::json!(["EOSE", "sub"]),
+        ),
+        (
+            "close",
+            binostr::protocol::Message::Close("sub".into()),
+            serde_json::json!(["CLOSE", "sub"]),
+        ),
+    ];
+    let mut transport = BTreeMap::new();
+    for (name, message, expected) in messages {
+        let mut wires = BTreeMap::new();
+        for format in [Format::Json, Format::CborPacked, Format::MessagePack] {
+            let bytes = binostr::protocol::encode(&message, format).unwrap();
+            wires.insert(format.config_key(), serde_json::json!({"bytes_hex": hex::encode(&bytes), "bytes_sha256": hex::encode(Sha256::digest(&bytes))}));
+        }
+        transport.insert(
+            name,
+            serde_json::json!({"expected": expected, "formats": wires}),
+        );
+    }
+    fs::write(
+        "vectors/transport-v1.json",
+        serde_json::to_vec_pretty(&serde_json::json!({"schema_version": 1, "messages": transport}))
+            .unwrap(),
+    )
+    .unwrap();
     fs::write(
         "vectors/interop-v1.json",
         serde_json::to_vec_pretty(&Vectors {

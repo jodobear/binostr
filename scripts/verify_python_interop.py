@@ -242,6 +242,17 @@ def verify_thrift() -> None:
 
 
 def main() -> None:
+    transport = json.loads((ROOT / "vectors/transport-v1.json").read_text())
+    for name, vector in transport["messages"].items():
+        for codec, wire in vector["formats"].items():
+            data = bytes.fromhex(wire["bytes_hex"])
+            assert hashlib.sha256(data).hexdigest() == wire["bytes_sha256"]
+            actual = {"json": json.loads, "cbor_packed": cbor2.loads,
+                      "msgpack": lambda b: msgpack.unpackb(b, raw=False)}[codec](data)
+            if actual[0] == "EVENT" and codec != "json":
+                actual[-1] = event_from_sequence(actual[-1])
+            assert actual == vector["expected"], (name, codec, actual)
+    print("PASS transport messages / independent JSON, CBOR, MessagePack decoders")
     verify_json()
     verify_cbor()
     verify_msgpack()
