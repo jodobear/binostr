@@ -180,6 +180,14 @@ def pcap_totals(path):
             'layer': f'pcap original length, linktype {linktype}', 'snaplen': snaplen}
 
 
+def pending_transport(text, port):
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) > 3 and any(value.rsplit(':', 1)[-1] == f'{port:04X}' for value in fields[1:3]) and fields[3] not in ('06', '0A'):
+            return True
+    return False
+
+
 def capture_start(tool, interface, port, directory):
     stderr = (directory / 'capture.stderr').open('w+')
     direction = 'in' if interface == 'lo' else 'out'
@@ -214,16 +222,27 @@ def run_cell(binary, codec, mode, count, timeout, directory, tcpdump=None, inter
             relay = subprocess.Popen([binary, 'relay', '127.0.0.1:0', codec, mode, scenario, str(count), str(warmup_seconds)],
                                      stdout=subprocess.PIPE, stderr=relay_errors, text=True)
             address = read_ready(relay, timeout)
-            if tcpdump:
-                try:
-                    capture, capture_log = capture_start(tcpdump, interface, address.rsplit(':', 1)[1], directory)
-                except (ValueError, TimeoutError) as error:
-                    result['network_metrics']['reason'] = str(error)
             with (directory / 'client.stderr').open('w') as errors:
                 client = subprocess.Popen([str(v) for v in [binary, 'client', f'ws://{address}/', codec, mode, count, scenario, warmup_seconds]],
                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True,
                                           env=dict(os.environ, BINOSTR_START_BARRIER='1'))
                 read_ready(client, timeout)
+                if tcpdump:
+                    try:
+                        port = int(address.rsplit(':', 1)[1])
+                        if warmup_seconds:
+                            deadline = time.monotonic() + 30
+                            while True:
+                                states = {name: Path('/proc/net', name).read_text() for name in ('tcp', 'tcp6')}
+                                if not any(pending_transport(text, port) for text in states.values()):
+                                    break
+                                if time.monotonic() >= deadline:
+                                    raise TimeoutError('warm-up TCP teardown did not settle')
+                                time.sleep(.01)
+                            save(directory / 'warmup-teardown.json', states)
+                        capture, capture_log = capture_start(tcpdump, interface, port, directory)
+                    except (OSError, ValueError, TimeoutError) as error:
+                        result['network_metrics']['reason'] = str(error)
                 sampler_log = (directory / 'memory.jsonl').open('w')
                 sampler = subprocess.Popen([sys.executable, str(sampler_script or ROOT / 'scripts/transport_sample.py'), '--pids', str(relay.pid), str(client.pid)],
                                            stdout=sampler_log, stderr=subprocess.DEVNULL)
@@ -538,7 +557,8 @@ def run(args):
             raise ValueError('capture executable unavailable')
         args.tcpdump = str(Path(args.tcpdump).resolve())
         capture = {'executable': args.tcpdump, 'sha256': digest(args.tcpdump), 'interface': args.interface,
-                   'buffer_kib': CAPTURE_BUFFER_KIB, 'snaplen': 0, 'immediate_mode': True}
+                   'buffer_kib': CAPTURE_BUFFER_KIB, 'snaplen': 0, 'immediate_mode': True,
+                   'scope': 'after fixtures, warm-up and warm-up TCP teardown; measured connections only'}
         shutil.copyfile(args.tcpdump, campaign / 'capture-tool')
     manifest = {'schema_version': 1, 'profile': args.profile, 'variant': args.variant,
                 'command': [sys.executable, *sys.argv], 'driver_python': sys.version, 'capture_configuration': capture,

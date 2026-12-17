@@ -300,3 +300,7 @@ Live deadline review: issue window now stops delayed offers; drain includes reci
 Three-block release smoke completed 855 cells per variant. Timing: 839 success, 16 overload; allocation: 848 success, 7 overload. Valid paired joins: 833; unavailable: 22. Preserve all outcomes. Linux getrusage peak inherited launcher history, independently contradicted by endpoint VmHWM. Legacy endpoint peak-RSS comparisons invalidated; CPU/allocations/bytes unaffected. New exec-pressure regression verifies VmHWM excludes launcher memory. Full publication/network gates remain open.
 
 Network collector review: replaced per-snapshot/per-capture Docker startup with one pinned tooling container. Prior repeated FIPS run stopped for collector startup cost; partial evidence retained, no endpoint changes. Real two-node six-cell and zero/four-hop four-cell proofs pass. Accounting tests retain omitted declared cells in partial reports.
+
+Clean FIPS campaign at ad7d60b completed 360/360 cells, three blocks across 0–4 hops; all expected directed edges independently verified. Publication review caught native capture starting before warm-up. Move capture after warm-up readiness/teardown; zero-warm-up pilot evidence unaffected. Add required-edge rejection before remaining profiles.
+
+Warm-up exclusion proof passed all nine cells; captured TCP port pairs match measured sessions only. Empty-filter direct-path proof rejects missing directed-edge evidence. Existing teardown accounting test reused with shared port-aware helper.

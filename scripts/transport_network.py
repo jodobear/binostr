@@ -62,14 +62,6 @@ def verify_qdisc(value, delay, jitter, loss, rate):
         raise ValueError(f'effective shaping mismatch: {actual}, expected {expected}')
 
 
-def pending_transport(text):
-    for line in text.splitlines():
-        fields = line.split()
-        if len(fields) > 3 and any(value.rsplit(':', 1)[-1] == f'{PORT:04X}' for value in fields[1:3]) and fields[3] not in ('06', '0A'):
-            return True
-    return False
-
-
 class Chain:
     def __init__(self, args):
         self.args = args
@@ -332,7 +324,7 @@ class Chain:
                     deadline = time.monotonic() + 30
                     while True:
                         states = {n: self.exec(n, 'cat', '/proc/net/tcp', '/proc/net/tcp6') for n in set(('a', node))}
-                        if not any(pending_transport(text) for text in states.values()):
+                        if not any(bench.pending_transport(text, PORT) for text in states.values()):
                             break
                         if time.monotonic() >= deadline:
                             raise TimeoutError('TCP teardown did not settle; idle window invalid')
@@ -389,6 +381,8 @@ class Chain:
                                 value['packets'] += 1
                 totals = {w: sum(v['bytes'] for v in edges.get(w, {}).values()) for w in windows}
                 path = {f'{self.nodes[i]}->{self.nodes[i+1]}' for i in range(hop)} | {f'{self.nodes[i+1]}->{self.nodes[i]}' for i in range(hop)}
+                if not path <= edges.get('gross', {}).keys():
+                    raise ValueError('capture missing expected directed path edges')
                 path_bytes = sum(v['bytes'] for e, v in edges.get('gross', {}).items() if e in path)
                 if result['client']['outcome'] != 'success':
                     raise ValueError('endpoint workload did not succeed')

@@ -98,3 +98,5 @@ Export compact reports, interactive comparison figure and raw-evidence hashes wi
 Capture buffer fixed at 16384 KiB after pilot kernel drops. Future manifests retain tool/hash, invocation, buffer settings and Python version; allocation joins require matching capture policy. SIGTERM follows interrupt cleanup and preserves unavailable partial rows. Network memory log indexes once; per-case summaries reuse aligned samples. Sampler overhead covers its file lifetime, may span cases; never sum repeated counters.
 
 Each native campaign retains executable and sampler copies. Docker node identities, underlay addresses and host PIDs recorded for route/accounting audit and cleanup. Network collection reuses one pinned tooling container; each capture owns its tcpdump child through stdin closure. Partial reports list declared but unrecorded cells.
+
+Native capture starts after fixture/warm-up readiness and warm-up TCP teardown, before measured connections open. Network captures must contain both directions of every expected path edge. Missing edges reject packet evidence.
