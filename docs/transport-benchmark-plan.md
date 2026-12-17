@@ -1,6 +1,6 @@
 # Controlled Nostr transport benchmark plan
 
-Status: plan audit revision. Implementation paused at user request. Plan changes only; resume implementation when user asks.
+Status: execution authorized 2026-12-17. Phase 1 dependency proof passes; phase 2 in progress. External source pins selected; prepared image identity/interoperability remain pending.
 
 Question: does binary encoding improve Nostr transport efficiency under controlled conditions?
 
@@ -149,12 +149,12 @@ Run phases in order after user resumes. Coherent Conventional Commits on feature
 
 Files: Cargo manifest/lock, `rust-toolchain.toml`, `transport.toml`, private workload code, concise guidance/profile docs.
 
-- [ ] Restore runnable baseline with locked dependencies/schema compilers; record pre-existing failures. Keep unrelated codec upgrades outside change.
-- [ ] Inspect WebSocket candidates for both-direction PMD, frame access and dictionary reset. Prove these in smallest real connection before choosing dependency; retain useful probe in eventual shared path. Codec matrix belongs to phase 2.
+- [x] Restore runnable baseline with locked dependencies/schema compilers; record pre-existing failures. Keep unrelated codec upgrades outside change.
+- [x] Inspect WebSocket candidates for both-direction PMD, frame access and dictionary reset. Prove these in smallest real connection before choosing dependency; retain useful probe in eventual shared path. Codec matrix belongs to phase 2.
 - [ ] Select existing maintained Negentropy V1 library; verify bounded reference vectors and two-library-instance exchange. Check pinned strfry protocol version in source; actual cross-peer exchange belongs to phase 5.
 - [ ] Pin external FIPS/strfry commits, submodules, build inputs, image content IDs and tools. Accept external checkout paths; verify source and binary identity. Run prepared immutable images in publication; upstream mutable `latest` tag alone is not pin.
-- [ ] Add seed/epoch manifest and signed synthetic fixtures with `secp256k1`; reuse existing ID computation. Freeze RNG/version, signing randomness and selection order. Optional tracked corpus keeps provenance warning.
-- [ ] Add short AGENTS/STYLE guidance only for rules that change work here. Keep current validation library/formatting. No imported GSD workflow or unrelated SDK architecture.
+- [x] Add seed/epoch manifest and signed synthetic fixtures with `secp256k1`; reuse existing ID computation. Freeze RNG/version, signing randomness and selection order. Optional tracked corpus keeps provenance warning.
+- [x] Add short AGENTS/STYLE guidance only for rules that change work here. Keep current validation library/formatting. No imported GSD workflow or unrelated SDK architecture.
 
 Proof: same seed/config produces identical signed fixture manifest twice; existing validator accepts all events. Small WS probe observes compression/dictionary behavior in both directions; Negentropy vectors/exchange pass. Prerequisite failure actionable.
 
@@ -272,7 +272,7 @@ Useful proof owners: event fidelity and mutation rejection in existing validatio
 
 ## Decisions and dependencies
 
-Raw scope, workload coverage and guidance ownership fixed above. Phase 1 selects actual dependency/external pins through capability proof; no invented versions. Failed architectural assumption requires plan correction, not silent library/profile substitution. Current user pause still applies.
+Raw scope, workload coverage and guidance ownership fixed above. Failed architectural assumption requires plan correction, not silent library/profile substitution. External image preparation remains prerequisite for peer/FIPS gates; independent Rust work proceeds with proven transport dependencies.
 
 ## Claim boundary
 

@@ -1,0 +1,33 @@
+# Controlled transport experiment. Run artifacts belong outside source tree.
+schema_version = 1
+seed = 4776434982410539521
+epoch = 1700000000
+max_message_bytes = 2097152
+negentropy_frame_bytes = 4096
+
+[tools]
+rust = "1.100.1"
+capnp = "1.1.0"
+protoc = "3.21.12"
+flatc = "23.5.26"
+
+[profiles.smoke]
+event_count = 16
+repetitions = 1
+timeout_seconds = 15
+
+[profiles.publication]
+event_count = 1000
+repetitions = 3
+warmup_seconds = 5
+measurement_seconds = 30
+timeout_seconds = 120
+
+[external.fips]
+repository = "https://github.com/jmcorgan/fips.git"
+revision = "8494c53ff8b86392470190d4ec7f948bb63d76f5"
+topology = "testing/static/configs/topologies/chain.yaml"
+
+[external.strfry]
+repository = "https://github.com/hoytech/strfry.git"
+revision = "e96f967323b5a8ce375e0f3417d17722d8e15402"

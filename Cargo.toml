@@ -64,6 +64,14 @@ capnpc = "0.20"
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
 stats_alloc = "0.1"
+# Benchmark transport only. TLS is outside the controlled ws:// experiment.
+yawc = { version = "=0.5.0", default-features = false }
+tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "net", "time", "io-util", "sync"] }
+futures-util = { version = "0.3", features = ["sink"] }
+bytes = "1"
+hyper = { version = "1.11", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+negentropy = "=0.5.3"
 
 [[bench]]
 name = "serialize"
