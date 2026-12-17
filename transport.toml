@@ -15,6 +15,7 @@ flatc = "23.5.26"
 event_count = 16
 repetitions = 1
 timeout_seconds = 15
+scenarios = ["publish_fetch", "auth_count", "sync:90:hex", "sync:90:raw"]
 
 [profiles.publication]
 event_count = 1000
@@ -32,3 +33,6 @@ topology = "testing/static/configs/topologies/chain.yaml"
 repository = "https://github.com/hoytech/strfry.git"
 revision = "e96f967323b5a8ce375e0f3417d17722d8e15402"
 negentropy_revision = "929c591b6c7a444bd106ee884c760568936dfef8"
+
+[specifications]
+nips_revision = "6de9d2415411fbaf8f6fa808eb0332d643392479"

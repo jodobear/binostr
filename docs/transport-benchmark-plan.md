@@ -1,6 +1,6 @@
 # Controlled Nostr transport benchmark plan
 
-Status: execution authorized 2026-12-17. Nine-cell publish/fetch smoke and malformed-frame proof pass. Process measurement work started. External source pins selected; prepared image identity/interoperability pending.
+Status: execution authorized 2026-12-17. Nine-cell publish/fetch smoke and malformed-frame proof pass. Process orchestration and actual loopback capture proved; AUTH/COUNT and complete hex/raw reconciliation pass Rust-peer proofs. External source pins selected; prepared image identity/interoperability pending.
 
 Question: does binary encoding improve Nostr transport efficiency under controlled conditions?
 
@@ -191,8 +191,8 @@ Gate: one loopback campaign yields machine-readable, independently checkable byt
 
 Files: shared protocol/filter owner, private session code, external-peer orchestration, profile docs.
 
-- [ ] Add NIP-42 AUTH kind/challenge/URL/time validation, acceptance/refusal and challenge renewal. Keep AUTH out of event delivery/storage.
-- [ ] Add exact COUNT over same visible store/filter model, OR/dedup and refusal. Approximate/HLL extensions outside required Rust baseline; external approximate result explicitly separate.
+- [x] Add NIP-42 AUTH kind/challenge/URL/time validation, acceptance/refusal and challenge renewal. Keep AUTH out of event delivery/storage.
+- [x] Add exact COUNT over same visible store/filter model, OR/dedup and refusal. Approximate/HLL extensions outside required Rust baseline; external approximate result explicitly separate.
 - [ ] Run same logical JSON workload against pinned stock strfry; probe IPv6 binding for `.fips` cases. Record actual AUTH values, validation/admission, persistence and cache settings. Restart/reset run-owned DB; never flush host-wide caches or bypass verification. Comparable policy subset required; storage/cache differences remain separate.
 - [ ] Probe PMD and protocol capabilities. Missing COUNT/AUTH/PMD mode yields unsupported cell; approximate count yields separate metric. No strfry patch or hidden proxy.
 
@@ -204,10 +204,10 @@ Gate: Rust supports required EVENT/REQ/OK/AUTH/COUNT flows. Independent JSON ref
 
 Files: private reconciliation code, protocol vectors, Negentropy interoperability checks.
 
-- [ ] Add NEG-OPEN/MSG/CLOSE/ERR around selected library. Bound active sessions, frames, memory and lifetime.
-- [ ] Keep standard hex across codecs. Add negotiated raw-byte fields with same underlying Negentropy raw-byte frame budget, ordering and limits; leave room for hex expansion in WS envelope cap. Payload encoding cannot change reconciliation algorithm/round count through a different budget.
-- [ ] Discover differences, fetch missing events with bounded REQ, upload with EVENT/OK, validate received events and verify final sets. Include same-connection interleaved transfers.
-- [ ] Measure filter/index build, NEG exchange, transfer and convergence, including overlap and other session overhead. Freeze finite-sync stored snapshots with policy-compatible union oracle; separate live updates. Empty/equal sets still execute real NEG exchange.
+- [x] Add NEG-OPEN/MSG/CLOSE/ERR around selected library. Bound active sessions, frames, memory and lifetime.
+- [x] Keep standard hex across codecs. Add negotiated raw-byte fields with same underlying Negentropy raw-byte frame budget, ordering and limits; leave room for hex expansion in WS envelope cap. Payload encoding cannot change reconciliation algorithm/round count through a different budget.
+- [x] Discover differences, fetch missing events with bounded REQ, upload with EVENT/OK, validate received events and verify final sets. Include same-connection interleaved transfers.
+- [x] Measure filter/index build, NEG exchange, transfer and convergence, including overlap and other session overhead. Freeze finite-sync stored snapshots with policy-compatible union oracle; separate live updates. Empty/equal sets still execute real NEG exchange.
 - [ ] Cross-check standard JSON/hex exchange against compatible pinned stock strfry. Preserve unsupported-version evidence.
 
 Proof: set differences match oracle, hex/raw use identical library messages before wrapper encoding. Equal timestamp is not event identity. Missing-event corruption/omission prevents success. Reconnect releases stale NEG state; resumed union verified after transfer, not just learned ID list.

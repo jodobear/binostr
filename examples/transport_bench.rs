@@ -1,6 +1,13 @@
 //! Controlled real-WebSocket benchmark endpoints. See docs/transport-profile.md.
+#[path = "transport/auth.rs"]
+mod auth;
+#[cfg(test)]
+#[path = "transport/checks.rs"]
+mod checks;
 #[path = "transport/dataset.rs"]
 mod dataset;
+#[path = "transport/reconcile.rs"]
+mod reconcile;
 #[path = "transport/resources.rs"]
 mod resources;
 #[path = "transport/session.rs"]
@@ -9,6 +16,8 @@ mod session;
 mod socket;
 #[path = "transport/traffic.rs"]
 mod traffic;
+#[path = "transport/workload.rs"]
+mod workload;
 
 use socket::{Compression, Result};
 
@@ -32,19 +41,49 @@ async fn main() -> Result<()> {
             .ok_or("compression must be off, takeover or reset")?;
         if role == "client" {
             let count = args.get(5).map(|n| n.parse()).transpose()?.unwrap_or(16);
-            let mut report = session::client(address, format, compression, count).await?;
+            let case = args.get(6).map(String::as_str).unwrap_or("publish_fetch");
+            let mut report =
+                session::client_case(address, format, compression, count, case).await?;
             report["process_scope"] = "client".into();
             println!("{}", serde_json::to_string(&report)?);
         } else {
+            let case = workload::Case::new(
+                args.get(5).map(String::as_str).unwrap_or("publish_fetch"),
+                args.get(6).map(|n| n.parse()).transpose()?.unwrap_or(16),
+            )?;
+            if case.raw && format == binostr::stats::Format::Json {
+                return Err("JSON raw unsupported".into());
+            }
+            let store = case.initial(true)?;
             let listener = tokio::net::TcpListener::bind(address).await?;
             println!(
                 "{}",
                 serde_json::json!({"ready": listener.local_addr()?.to_string()})
             );
             let measured = resources::Measurement::start();
-            let (ws, traffic) =
-                socket::accept_profile(&listener, compression, session::profile(format)).await?;
-            session::relay(ws, format).await?;
+            let (ws, traffic) = socket::accept_profile(
+                &listener,
+                compression,
+                session::raw_profile(format, case.raw),
+            )
+            .await?;
+            let auth_url = if case.auth {
+                let guard = traffic.lock().unwrap();
+                let request = guard.rx.handshake.as_deref().ok_or("missing request")?;
+                let host = request
+                    .lines()
+                    .find_map(|line| {
+                        line.to_lowercase()
+                            .starts_with("host:")
+                            .then(|| line[5..].trim())
+                    })
+                    .ok_or("missing host")?;
+                let path = request.split_whitespace().nth(1).ok_or("missing path")?;
+                Some(format!("ws://{host}{path}"))
+            } else {
+                None
+            };
+            session::relay_with(ws, format, store, auth_url, case.raw).await?;
             let resources = measured.finish();
             println!(
                 "{}",
