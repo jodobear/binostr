@@ -59,6 +59,25 @@ pub fn snapshot() -> Option<Usage> {
         None
     }
 }
+
+fn exec_peak_rss() -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        std::fs::read_to_string("/proc/self/status")
+            .ok()?
+            .lines()
+            .find_map(|line| {
+                line.strip_prefix("VmHWM:")?
+                    .split_whitespace()
+                    .next()?
+                    .parse::<u64>()
+                    .ok()?
+                    .checked_mul(1024)
+            })
+    }
+    #[cfg(not(target_os = "linux"))]
+    None
+}
 pub struct Measurement {
     before: Option<Usage>,
     #[cfg(feature = "allocation-instrumentation")]
@@ -76,9 +95,14 @@ impl Measurement {
         let after = snapshot();
         #[cfg(feature = "allocation-instrumentation")]
         let stats = self.region.change();
+        // Linux ru_maxrss can retain a Python launcher's pre-exec high-water mark.
+        // Read VmHWM after CPU/allocation snapshots so collection stays outside them.
+        let peak = exec_peak_rss();
         let cpu = self.before.zip(after).map(|(before, after)| serde_json::json!({
             "user_ns": after.user_ns - before.user_ns, "system_ns": after.system_ns - before.system_ns,
-            "process_peak_rss_bytes": after.peak_rss_bytes, "rss_scope": "process lifetime including setup",
+            "process_peak_rss_bytes": peak, "rss_source": if peak.is_some() { "linux_proc_vm_hwm" } else { "unavailable" },
+            "rss_unavailable_reason": if peak.is_some() { None } else { Some("Linux /proc/self/status VmHWM unavailable") },
+            "rusage_peak_rss_bytes": after.peak_rss_bytes, "rss_scope": "since exec through counter read, including fixtures and warm-up",
         }));
         #[cfg(feature = "allocation-instrumentation")]
         let allocations = {
@@ -91,5 +115,45 @@ impl Measurement {
         let allocations: Option<serde_json::Value> = None;
         serde_json::json!({"cpu_memory": cpu, "rust_allocator": allocations,
             "allocation_instrumentation": cfg!(feature = "allocation-instrumentation")})
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn endpoint_peak_excludes_launcher_memory() {
+        const MARKER: &str = "BINOSTR_EXEC_RSS=";
+        if std::env::var_os("BINOSTR_RSS_CHILD").is_some() {
+            let report = Measurement::start().finish();
+            println!("{MARKER}{}", report["cpu_memory"]["process_peak_rss_bytes"]);
+            return;
+        }
+        let mut pressure = vec![0u8; 64 << 20];
+        for page in pressure.chunks_mut(4096) {
+            page[0] = 1;
+        }
+        let parent_peak = exec_peak_rss().expect("Linux VmHWM");
+        let child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "resources::tests::endpoint_peak_excludes_launcher_memory",
+                "--nocapture",
+            ])
+            .env("BINOSTR_RSS_CHILD", "1")
+            .output()
+            .unwrap();
+        assert!(child.status.success());
+        let stdout = String::from_utf8(child.stdout).unwrap();
+        let child_peak = stdout
+            .lines()
+            .find_map(|line| line.split_once(MARKER)?.1.parse::<u64>().ok())
+            .expect("child RSS result");
+        assert!(
+            child_peak + pressure.len() as u64 / 2 < parent_peak,
+            "launcher {parent_peak}, endpoint {child_peak}"
+        );
+        std::hint::black_box(pressure);
     }
 }
