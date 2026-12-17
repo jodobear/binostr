@@ -118,6 +118,7 @@ class Chain:
         if not expected_binary.is_file() or actual != bench.digest(expected_binary):
             raise ValueError('prepared image binary differs from pinned checkout build')
         metadata = {'source_revision': pin, 'image_id': image['Id'], 'fips_sha256': actual,
+                    'capture_filter': 'udp port 2121; excludes ARP and other underlay services',
                     'binostr_revision': out(['git', '-C', bench.ROOT, 'rev-parse', 'HEAD']), 'binostr_dirty': bool(out(['git', '-C', bench.ROOT, 'status', '--porcelain'])), 'host': bench.host_identity(),
                     'endpoint_sha256': bench.digest(self.args.binary), 'driver_inputs': self.input_hashes, 'suffix': self.suffix,
                     'parameters': vars(self.args), 'proof_limits': ['capture offload configuration unavailable'],
@@ -439,6 +440,7 @@ class Direct(Chain):
         if image != self.args.image or not image.startswith('sha256:'):
             raise ValueError('direct topology requires immutable tooling image')
         bench.save(self.directory / 'network.json', {'network': 'constrained_direct', 'image': image,
+                    'capture_filter': 'tcp port 18777; excludes ARP and unrelated traffic',
                     'binostr_revision': out(['git', '-C', bench.ROOT, 'rev-parse', 'HEAD']), 'binostr_dirty': bool(out(['git', '-C', bench.ROOT, 'status', '--porcelain'])), 'host': bench.host_identity(),
                     'endpoint_sha256': bench.digest(self.args.binary), 'driver_inputs': self.input_hashes, 'parameters': vars(self.args),
                     'layer': 'post-qdisc host-veth ingress, one sender TX copy', 'fips': 'not used'})
