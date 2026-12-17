@@ -62,6 +62,14 @@ def verify_qdisc(value, delay, jitter, loss, rate):
         raise ValueError(f'effective shaping mismatch: {actual}, expected {expected}')
 
 
+def pending_transport(text):
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) > 3 and any(value.rsplit(':', 1)[-1] == f'{PORT:04X}' for value in fields[1:3]) and fields[3] not in ('06', '0A'):
+            return True
+    return False
+
+
 class Chain:
     def __init__(self, args):
         self.args = args
@@ -312,6 +320,15 @@ class Chain:
                     start = before['wall_ns']
                     client, _ = client_process.communicate(input='x', timeout=self.args.timeout)
                     tail, _ = relay.communicate(timeout=self.args.timeout)
+                    deadline = time.monotonic() + 30
+                    while True:
+                        states = {n: self.exec(n, 'cat', '/proc/net/tcp', '/proc/net/tcp6') for n in set(('a', node))}
+                        if not any(pending_transport(text) for text in states.values()):
+                            break
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError('TCP teardown did not settle; idle window invalid')
+                        time.sleep(.05)
+                    bench.save(directory / 'tcp-teardown.json', states)
                     after = self.snapshot()
                     end = after['wall_ns']
                     if client_process.returncode or relay.returncode:

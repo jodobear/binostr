@@ -12,6 +12,13 @@ import transport_sample as sampler
 
 
 class Accounting(unittest.TestCase):
+    def test_idle_window_waits_for_tcp_fin_retransmission_state(self):
+        closing = '0: 00000000:4959 00000000:1234 04 0:0 0:0 0\n'
+        idle = '0: 00000000:4959 00000000:1234 06 0:0 0:0 0\n'
+        unrelated = '0: 00000000:0050 00000000:1234 04 0:0 0:0 0\n'
+        self.assertTrue(network.pending_transport(closing))
+        self.assertFalse(network.pending_transport(idle + unrelated))
+
     def test_simultaneous_memory_does_not_sum_separate_process_peaks(self):
         rows = [{'kind': 'sample', 'scheduled_ns': index * 100_000_000,
                  'timestamp_ns': index * 100_000_000,
