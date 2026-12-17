@@ -103,6 +103,10 @@ class Chain:
         with (self.directory / f'{script}-{time.time_ns()}.log').open('w') as log:
             call(['bash', self.static / 'scripts' / script, *args], env=self.env, stdout=log, stderr=subprocess.STDOUT)
 
+    def record_nodes(self):
+        bench.save(self.directory / 'nodes.json', {'run_suffix': self.suffix, 'containers': self.names,
+                   'underlay_ipv4': self.ips, 'npubs': self.npubs, 'host_pids': self.host_pids})
+
     def ping_ready(self):
         for attempt in range(3):
             try:
@@ -113,6 +117,7 @@ class Chain:
                     raise
 
     def prepare(self):
+        self.record_nodes()
         pin = tomllib.loads(bench.CONFIG.read_text())['external']['fips']['revision']
         if out(['git', '-C', self.checkout, 'rev-parse', 'HEAD']) != pin:
             raise ValueError('FIPS source revision mismatch')
@@ -126,6 +131,7 @@ class Chain:
         if not expected_binary.is_file() or actual != bench.digest(expected_binary):
             raise ValueError('prepared image binary differs from pinned checkout build')
         metadata = {'source_revision': pin, 'image_id': image['Id'], 'fips_sha256': actual,
+                    'capture_buffer_kib': bench.CAPTURE_BUFFER_KIB,
                     'capture_filter': 'udp port 2121; excludes ARP and other underlay services',
                     'binostr_revision': out(['git', '-C', bench.ROOT, 'rev-parse', 'HEAD']), 'binostr_dirty': bool(out(['git', '-C', bench.ROOT, 'status', '--porcelain'])), 'host': bench.host_identity(),
                     'endpoint_sha256': bench.digest(self.args.binary), 'driver_inputs': self.input_hashes, 'suffix': self.suffix,
@@ -229,6 +235,7 @@ class Chain:
 
     def start_sampler(self):
         self.host_pids = [int(out(['docker', 'inspect', '--format', '{{.State.Pid}}', self.names[n]])) for n in self.nodes]
+        self.record_nodes()
         self.sampler_log = (self.directory / 'memory.jsonl').open('w')
         self.sampler = subprocess.Popen(self.metric_command(), stdout=self.sampler_log, stderr=subprocess.DEVNULL)
         deadline = time.monotonic() + 10
@@ -247,10 +254,11 @@ class Chain:
                 bench.stop(self.sampler)
             self.sampler_log.close()
             self.sampler = None
+            samples = transport_sample.read_samples([self.directory / 'memory.jsonl'])
             for path in self.directory.glob('*/result.json'):
                 row = json.loads(path.read_text())
                 if 'start_monotonic_ns' in row:
-                    row['memory_sampling'] = transport_sample.totals([self.directory / 'memory.jsonl'], row['start_monotonic_ns'], row['end_monotonic_ns'])
+                    row['memory_sampling'] = transport_sample.totals([], row['start_monotonic_ns'], row['end_monotonic_ns'], samples=samples)
                     bench.save(path, row)
 
     def capture(self, directory):
@@ -263,7 +271,7 @@ class Chain:
             log = (directory / f'{node}.stderr').open('w')
             process = subprocess.Popen(['docker', 'run', '--rm', '--name', name, '--network', 'host', '--cap-add', 'NET_RAW',
                                         '-v', f'{directory}:/out', '--entrypoint', 'tcpdump', self.args.image,
-                                        '--immediate-mode', '-n', '-U', '-Q', 'in', '-i', interface, '-s', '0', '-w', f'/out/{node}.pcap', *self.packet_filter], stderr=log, stdout=subprocess.DEVNULL)
+                                        '--immediate-mode', '-B', str(bench.CAPTURE_BUFFER_KIB), '-n', '-U', '-Q', 'in', '-i', interface, '-s', '0', '-w', f'/out/{node}.pcap', *self.packet_filter], stderr=log, stdout=subprocess.DEVNULL)
             self.captures.append((name, process, log, node, interface))
             deadline = time.monotonic() + 10
             while 'listening on' not in (directory / f'{node}.stderr').read_text():
@@ -397,6 +405,9 @@ class Chain:
                 result['cpu_resolution_ns'] = 10**9 // after['clock_ticks']
                 result['counter_read_skew_ns'] = max(before['timestamp_ns'] - before['read_begin_ns'], after['timestamp_ns'] - after['read_begin_ns'])
 
+        except KeyboardInterrupt:
+            result.update(outcome='unavailable', error='interrupted; partial artifacts retained')
+            raise
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, TimeoutError) as error:
             result['outcome'] = 'failed'
             result['error'] = str(error)
@@ -414,7 +425,7 @@ class Chain:
                 except (OSError, subprocess.SubprocessError) as error:
                     result['endpoint_cleanup_error'] = str(error)
                     result['outcome'] = 'failed'
-        bench.save(directory / 'result.json', result)
+            bench.save(directory / 'result.json', result)
         print(hop, codec, mode, result['outcome'], result.get('error', ''), flush=True)
         return result
 
@@ -453,10 +464,12 @@ class Direct(Chain):
         self.started = []
 
     def prepare(self):
+        self.record_nodes()
         image = out(['docker', 'image', 'inspect', self.args.image, '--format', '{{.Id}}'])
         if image != self.args.image or not image.startswith('sha256:'):
             raise ValueError('direct topology requires immutable tooling image')
         bench.save(self.directory / 'network.json', {'network': 'constrained_direct', 'image': image,
+                    'capture_buffer_kib': bench.CAPTURE_BUFFER_KIB,
                     'capture_filter': 'tcp port 18777; excludes ARP and unrelated traffic',
                     'binostr_revision': out(['git', '-C', bench.ROOT, 'rev-parse', 'HEAD']), 'binostr_dirty': bool(out(['git', '-C', bench.ROOT, 'status', '--porcelain'])), 'host': bench.host_identity(),
                     'endpoint_sha256': bench.digest(self.args.binary), 'driver_inputs': self.input_hashes, 'parameters': vars(self.args),
@@ -580,6 +593,7 @@ def network_report(directory):
 
 
 def main():
+    bench.handle_termination()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkout')
     parser.add_argument('--network', choices=('fips', 'direct'), default='fips')
@@ -633,8 +647,8 @@ def main():
         network_report(chain.directory)
         if any(r['outcome'] != 'success' for r in rows):
             raise ValueError('network campaign has failed cells')
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        bench.save(chain.directory / 'unavailable.json', {'evidence': 'unavailable', 'reason': str(error)})
+    except (OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt) as error:
+        bench.save(chain.directory / 'unavailable.json', {'evidence': 'unavailable', 'reason': str(error) or 'interrupted'})
         raise
     finally:
         chain.cleanup()

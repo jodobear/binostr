@@ -111,6 +111,9 @@ def run(args):
                         row['client']['outcome'] = 'success'
                     logs = subprocess.run(['docker', 'logs', name], capture_output=True, text=True)
                     (directory / 'strfry.log').write_text(logs.stdout + logs.stderr)
+                except KeyboardInterrupt:
+                    row.update(outcome='unavailable', error='interrupted; partial artifacts retained')
+                    raise
                 except (OSError, ValueError, subprocess.SubprocessError, TimeoutError) as error:
                     row['error'] = str(error)
                     row['outcome'] = 'failed'
@@ -118,7 +121,7 @@ def run(args):
                     logs = subprocess.run(['docker', 'logs', name], capture_output=True, text=True)
                     (directory / 'strfry.log').write_text(logs.stdout + logs.stderr)
                     subprocess.run(['docker', 'rm', '-f', name + '-client', name], capture_output=True)
-                bench.save(directory / 'result.json', row)
+                    bench.save(directory / 'result.json', row)
                 rows.append(row)
                 print(scenario, mode, row['outcome'], row.get('error', '').strip(), flush=True)
     bench.save(root / 'summary.json', {'cells': len(rows), 'success': sum(r['outcome'] == 'success' for r in rows),
@@ -128,6 +131,7 @@ def run(args):
 
 
 def main():
+    bench.handle_termination()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkout', required=True)
     parser.add_argument('--image', required=True)

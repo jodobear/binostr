@@ -25,6 +25,7 @@ CONFIG = ROOT / 'transport.toml'
 BUILD = ROOT / 'target/transport/build.json'
 CODECS = ('json', 'cbor_packed', 'msgpack')
 MODES = ('off', 'takeover', 'reset')
+CAPTURE_BUFFER_KIB = 16384
 
 
 def command(args, **kwargs):
@@ -134,6 +135,12 @@ def stop(process):
             process.wait()
 
 
+def handle_termination():
+    def interrupted(_signal, _frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, interrupted)
+
+
 def verify_compression(flows, mode):
     for flow in flows:
         for direction in ('tx', 'rx'):
@@ -176,7 +183,7 @@ def pcap_totals(path):
 def capture_start(tool, interface, port, directory):
     stderr = (directory / 'capture.stderr').open('w+')
     direction = 'in' if interface == 'lo' else 'out'
-    process = subprocess.Popen([tool, '-n', '-U', '--immediate-mode', '-s', '0', '-Q', direction, '-i', interface,
+    process = subprocess.Popen([tool, '-n', '-U', '--immediate-mode', '-B', str(CAPTURE_BUFFER_KIB), '-s', '0', '-Q', direction, '-i', interface,
                                 '-w', str(directory / 'wire.pcap'), 'tcp', 'port', str(port)],
                                stdout=subprocess.DEVNULL, stderr=stderr)
     # tcpdump readiness is emitted on stderr before packets can be measured.
@@ -195,7 +202,7 @@ def capture_start(tool, interface, port, directory):
     raise TimeoutError('tcpdump readiness timeout')
 
 
-def run_cell(binary, codec, mode, count, timeout, directory, tcpdump=None, interface='lo', scenario='publish_fetch', warmup_seconds=0):
+def run_cell(binary, codec, mode, count, timeout, directory, tcpdump=None, interface='lo', scenario='publish_fetch', warmup_seconds=0, sampler_script=None):
     directory.mkdir()
     relay = capture = client = sampler = None
     sampler_log = None
@@ -218,7 +225,7 @@ def run_cell(binary, codec, mode, count, timeout, directory, tcpdump=None, inter
                                           env=dict(os.environ, BINOSTR_START_BARRIER='1'))
                 read_ready(client, timeout)
                 sampler_log = (directory / 'memory.jsonl').open('w')
-                sampler = subprocess.Popen([sys.executable, str(ROOT / 'scripts/transport_sample.py'), '--pids', str(relay.pid), str(client.pid)],
+                sampler = subprocess.Popen([sys.executable, str(sampler_script or ROOT / 'scripts/transport_sample.py'), '--pids', str(relay.pid), str(client.pid)],
                                            stdout=sampler_log, stderr=subprocess.DEVNULL)
                 deadline = time.monotonic() + 5
                 while not (directory / 'memory.jsonl').stat().st_size:
@@ -256,6 +263,9 @@ def run_cell(binary, codec, mode, count, timeout, directory, tcpdump=None, inter
             verify_compression(a + b, mode)
             result['tcp_stream_bytes'] = sum(t['tx']['bytes'] for t in a + b)
             result['outcome'] = result['client']['outcome']
+        except KeyboardInterrupt:
+            result.update(outcome='unavailable', error='interrupted; partial artifacts retained')
+            raise
         except (subprocess.SubprocessError, OSError, ValueError, KeyError, TimeoutError) as error:
             result['error'] = str(error)
             result['metrics_unavailable_reason'] = 'endpoint stopped before final counters; partial stdout/stderr and capture retained'
@@ -292,7 +302,7 @@ def run_cell(binary, codec, mode, count, timeout, directory, tcpdump=None, inter
                     result['network_metrics'] = {'evidence': 'unavailable', 'reason': str(error)}
             if relay and relay.stdout:
                 relay.stdout.close()
-    save(directory / 'result.json', result)
+            save(directory / 'result.json', result)
     return result
 
 
@@ -308,6 +318,9 @@ def compatible_variants(timing, allocation):
             raise ValueError(f'allocation join differs in {key}')
     if timing['prepared']['inputs'] != allocation['prepared']['inputs']:
         raise ValueError('allocation join differs in build inputs')
+    for key in ('capture_configuration', 'driver_python'):
+        if timing.get(key) != allocation.get(key):
+            raise ValueError(f'allocation join differs in {key}')
 
 
 def matching_pair(current, baseline):
@@ -316,6 +329,18 @@ def matching_pair(current, baseline):
     if current['corpus_id_sha256'] != baseline['corpus_id_sha256']:
         raise ValueError('paired workload fingerprints differ')
     return True
+
+
+def mark_legacy_rss(row):
+    for role in ('client', 'relay'):
+        memory = row.get(role, {}).get('resources', {}).get('cpu_memory')
+        if memory is not None and 'rss_source' not in memory:
+            memory['rusage_peak_rss_bytes'] = memory.get('process_peak_rss_bytes')
+            memory.update(process_peak_rss_bytes=None, rss_source='unavailable', rss_unavailable_reason='legacy getrusage peak includes pre-exec launcher history')
+    for overhead in row.get('memory_sampling', {}).get('sampler_overhead', []):
+        if 'rss_source' not in overhead:
+            overhead['rusage_peak_rss_bytes'] = overhead.get('peak_rss_bytes')
+            overhead.update(peak_rss_bytes=None, rss_source='unavailable', rss_unavailable_reason='legacy getrusage peak includes pre-exec launcher history')
 
 
 def join_campaigns(timing, allocation, destination):
@@ -329,6 +354,8 @@ def join_campaigns(timing, allocation, destination):
         if not peer.is_file():
             raise ValueError('allocation cell missing')
         first, second = json.loads(path.read_text()), json.loads(peer.read_text())
+        mark_legacy_rss(first)
+        mark_legacy_rss(second)
         if (first['outcome'], second['outcome']) != ('success', 'success'):
             rows.append({'cell': path.parent.name, 'outcome': 'unavailable', 'reason': 'failed variant; inspect raw rows'})
             continue
@@ -347,6 +374,8 @@ def report(campaign):
     campaign = Path(campaign)
     manifest = json.loads((campaign / 'campaign.json').read_text())
     rows = [json.loads(path.read_text()) for path in sorted(campaign.glob('*/result.json'))]
+    for row in rows:
+        mark_legacy_rss(row)
     identities = {}
     for row in rows:
         if row['outcome'] != 'success':
@@ -390,7 +419,7 @@ def report(campaign):
             if all(v is not None for v in values):
                 cpu.append(sum(v['user_ns'] + v['system_ns'] for v in values))
             for role, value in zip(('client', 'relay'), values):
-                if value is not None:
+                if value is not None and value.get('process_peak_rss_bytes') is not None:
                     rss[role].append(value['process_peak_rss_bytes'])
         entry['cpu_ns_points'] = cpu
         entry['peak_rss_bytes_points'] = rss
@@ -484,7 +513,7 @@ def run(args):
         return
     if args.profile == 'publication' and args.scenario:
         raise ValueError('publication uses declared complete loopback suite; use smoke for case subsets')
-    if os.environ.get('BINOSTR_NEG_TRANSCRIPT'):
+    if 'BINOSTR_NEG_TRANSCRIPT' in os.environ:
         raise ValueError('diagnostic NEG transcript must be disabled for campaigns')
     prepared = json.loads(BUILD.read_text())
     if prepared['inputs'] != source_identity():
@@ -496,24 +525,44 @@ def run(args):
         raise ValueError('prepared binary changed')
     campaign = Path(args.campaign).resolve()
     campaign.mkdir(parents=True, exist_ok=False)
+    binary = campaign / 'transport_bench'
+    shutil.copy2(variant['binary'], binary)
+    if digest(binary) != variant['sha256']:
+        raise ValueError('prepared binary changed while copying')
+    sampler_script = campaign / 'transport_sample.py'
+    shutil.copyfile(ROOT / 'scripts/transport_sample.py', sampler_script)
+    capture = None
+    if args.tcpdump:
+        args.tcpdump = shutil.which(args.tcpdump)
+        if args.tcpdump is None:
+            raise ValueError('capture executable unavailable')
+        args.tcpdump = str(Path(args.tcpdump).resolve())
+        capture = {'executable': args.tcpdump, 'sha256': digest(args.tcpdump), 'interface': args.interface,
+                   'buffer_kib': CAPTURE_BUFFER_KIB, 'snaplen': 0, 'immediate_mode': True}
+        shutil.copyfile(args.tcpdump, campaign / 'capture-tool')
     manifest = {'schema_version': 1, 'profile': args.profile, 'variant': args.variant,
+                'command': [sys.executable, *sys.argv], 'driver_python': sys.version, 'capture_configuration': capture,
+                'executed_binary': str(binary), 'sampler_sha256': digest(sampler_script),
                 'prepared': prepared, 'host': host_identity(),
                 'config': config, 'expected_cells': len(cells), 'schedule': cells,
                 'host_conditions': {'load_average_before': list(os.getloadavg()), 'power_thermal_control': 'uncontrolled; shared host; descriptive results only'},
                 'unsupported': 'JSON/raw; stock takeover recorded in separate reference campaign'}
     save(campaign / 'campaign.json', manifest)
     for rep, scenario, codec, mode in cells:
-        value = run_cell(variant['binary'], codec, mode, case_count(scenario, profile), profile['timeout_seconds'],
-                         campaign / f'{rep:02}-{scenario}-{codec}-{mode}', args.tcpdump, args.interface, scenario, profile.get('warmup_seconds', 0))
+        value = run_cell(binary, codec, mode, case_count(scenario, profile), profile['timeout_seconds'],
+                         campaign / f'{rep:02}-{scenario}-{codec}-{mode}', args.tcpdump, args.interface, scenario, profile.get('warmup_seconds', 0), sampler_script)
         value['repetition'] = rep
         save(campaign / f'{rep:02}-{scenario}-{codec}-{mode}' / 'result.json', value)
         print(f'{rep} {scenario} {codec} {mode}: {value["outcome"]}', flush=True)
     result = report(campaign)
+    if capture and digest(args.tcpdump) != capture['sha256']:
+        raise ValueError('capture executable changed during campaign')
     if not result['basic_matrix_complete']:
         raise ValueError('campaign has failed or missing cells')
 
 
 def main():
+    handle_termination()
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='action', required=True)
     subs.add_parser('doctor')

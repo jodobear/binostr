@@ -30,26 +30,32 @@ def process(pid):
         return None
 
 
-def totals(paths, start_ns=0, end_ns=2**64, expected_nodes=1, interval_ns=100_000_000, required_roles=('client', 'relay')):
+def read_samples(paths, expected_nodes=1, interval_ns=100_000_000, required_roles=('client', 'relay')):
     buckets = {}
     overhead = []
     for node, path in enumerate(paths):
-        for line in Path(path).read_text().splitlines():
-            row = json.loads(line)
-            if row.get('kind') == 'sampler_overhead':
-                overhead.append(row)
-            if row.get('kind') != 'sample' or not start_ns <= row['timestamp_ns'] < end_ns:
-                continue
-            if abs(row['timestamp_ns'] - row['scheduled_ns']) > interval_ns // 2:
-                continue
-            key = row['scheduled_ns'] // interval_ns
-            buckets.setdefault(key, {})[node] = row
+        with Path(path).open() as stream:
+            for line in stream:
+                row = json.loads(line)
+                if row.get('kind') == 'sampler_overhead':
+                    overhead.append(row)
+                if row.get('kind') != 'sample' or abs(row['timestamp_ns'] - row['scheduled_ns']) > interval_ns // 2:
+                    continue
+                key = row['scheduled_ns'] // interval_ns
+                buckets.setdefault(key, {})[node] = (row['timestamp_ns'], sum(p['rss_bytes'] for p in row['processes']), {p['role'] for p in row['processes']})
     complete = [rows for rows in buckets.values() if len(rows) == expected_nodes
-                and set(required_roles) <= {p['role'] for row in rows.values() for p in row['processes']}]
-    values = [sum(p['rss_bytes'] for row in rows.values() for p in row['processes']) for rows in complete]
+                and set(required_roles) <= set().union(*(row[2] for row in rows.values()))]
+    return {'points': [(min(r[0] for r in rows.values()), max(r[0] for r in rows.values()), sum(r[1] for r in rows.values())) for rows in complete],
+            'interval_ns': interval_ns, 'sampler_overhead': overhead}
+
+
+def totals(paths, start_ns=0, end_ns=2**64, expected_nodes=1, interval_ns=100_000_000, required_roles=('client', 'relay'), samples=None):
+    data = samples if samples is not None else read_samples(paths, expected_nodes, interval_ns, required_roles)
+    values = [value for first, last, value in data['points'] if start_ns <= first and last < end_ns]
     return {'sampled_simultaneous_rss_bytes': max(values) if values else None,
-            'complete_samples': len(complete), 'interval_ns': interval_ns,
-            'max_alignment_error_ns': interval_ns // 2, 'sampler_overhead': overhead,
+            'complete_samples': len(values), 'interval_ns': data['interval_ns'],
+            'max_alignment_error_ns': data['interval_ns'] // 2, 'sampler_overhead': data['sampler_overhead'],
+            'sampler_overhead_scope': 'sampler file lifetime; may span several cells; do not sum repeated counters',
             'scope': 'sampled process RSS; includes setup if within recorded interval; excludes sampler',
             'unavailable_reason': None if values else 'no complete aligned live-process sample'}
 
@@ -104,8 +110,10 @@ def main():
         if args.once:
             break
     usage = resource.getrusage(resource.RUSAGE_SELF)
+    own = process(os.getpid())
     print(json.dumps({'kind': 'sampler_overhead', 'user_seconds': usage.ru_utime,
-                      'system_seconds': usage.ru_stime, 'peak_rss_bytes': usage.ru_maxrss * 1024}), flush=True)
+                      'system_seconds': usage.ru_stime, 'peak_rss_bytes': own['peak_rss_bytes'] if own else None,
+                      'rss_source': 'linux_proc_vm_hwm' if own else 'unavailable', 'rusage_peak_rss_bytes': usage.ru_maxrss * 1024}), flush=True)
 
 
 if __name__ == '__main__':

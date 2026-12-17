@@ -100,6 +100,7 @@ def export(source, destination, archive=None):
         if path.is_file():
             files.append({'path': str(path.relative_to(source)), 'bytes': path.stat().st_size, 'sha256': file_digest(path)})
     manifest = {'schema_version': 1, 'retained_source': str(source), 'evidence': 'measured',
+                'metric_policy': 'legacy peak RSS without rss_source may include launcher memory; processed endpoint reports mark it unavailable; raw counters retained',
                 'outcomes': dict(collections.Counter(r['outcome'] for r in rows)), 'files': files,
                 'failed_or_unsupported': [{'scenario': r['scenario'], 'codec': r['codec'], 'compression': r['compression'], 'outcome': r['outcome'], 'error': r.get('error')} for r in rows if r['outcome'] != 'success'],
                 'exporter_sha256': file_digest(Path(__file__).resolve()),

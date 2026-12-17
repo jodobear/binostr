@@ -1,6 +1,8 @@
 """Accounting failures that would change measured transport conclusions."""
 import struct
 import copy
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -12,6 +14,28 @@ import transport_sample as sampler
 
 
 class Accounting(unittest.TestCase):
+    def test_legacy_launcher_peak_cannot_create_endpoint_memory_regression(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            schedule = [[0, 'mixed', codec, 'off'] for codec in ('json', 'cbor_packed')]
+            bench.save(root / 'campaign.json', {'profile': 'smoke', 'variant': 'timing', 'schedule': schedule})
+            for codec, size, peak in [('json', 100, 140_000_000), ('cbor_packed', 60, 280_000_000)]:
+                resources = {'cpu_memory': {'user_ns': 17, 'system_ns': 3, 'process_peak_rss_bytes': peak}}
+                row = {'scenario': 'mixed', 'codec': codec, 'compression': 'off', 'repetition': 0, 'outcome': 'success',
+                       'tcp_stream_bytes': size, 'network_metrics': {'evidence': 'unavailable'},
+                       'client': {'corpus_id_sha256': 'same', 'seed': 7, 'event_count': 1, 'validated_deliveries': 1,
+                                  'measurement_duration_ns': 100, 'resources': resources}, 'relay': {'resources': resources},
+                       'memory_sampling': {'sampled_simultaneous_rss_bytes': 7_000_000}}
+                bench.save(root / codec / 'result.json', row)
+            with contextlib.redirect_stdout(io.StringIO()):
+                report = bench.report(root)
+            binary = next(r for r in report['rows'] if r['codec'] == 'cbor_packed')
+            self.assertEqual(binary['cpu_ns_points'], [40])
+            self.assertAlmostEqual(binary['comparison']['tcp_byte_savings_percent'], 40)
+            self.assertNotIn('client_peak_rss_change_percent', binary['comparison'])
+            self.assertEqual(binary['peak_rss_bytes_points']['client'], [])
+            self.assertEqual(binary['resource_points'][0]['simultaneous_memory']['sampled_simultaneous_rss_bytes'], 7_000_000)
+
     def test_named_axis_pair_requires_same_corpus_and_successful_blocks(self):
         row = {'successful_blocks': [0, 1, 2], 'corpus_id_sha256': 'same'}
         self.assertTrue(bench.matching_pair(row, dict(row)))
@@ -35,6 +59,9 @@ class Accounting(unittest.TestCase):
             path = Path(directory) / 'memory.jsonl'
             path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
             self.assertEqual(sampler.totals([path])['sampled_simultaneous_rss_bytes'], 120)
+            cached = sampler.read_samples([path])
+            self.assertEqual(sampler.totals([], samples=cached)['sampled_simultaneous_rss_bytes'], 120)
+            self.assertIsNone(sampler.totals([], 300_000_000, 400_000_000, samples=cached)['sampled_simultaneous_rss_bytes'])
 
     def test_allocation_join_allows_declared_variant_rejects_changed_workload(self):
         timing = {'variant': 'timing', 'profile': 'smoke', 'host': {'cpu': 'test'},
