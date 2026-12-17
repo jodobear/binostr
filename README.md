@@ -41,7 +41,7 @@ Why these were included, what else was considered, and the current selection pol
 
 ## Reproduce
 
-Prerequisites are a current stable Rust toolchain and the Cap’n Proto and Protobuf compilers used by `build.rs`.
+Prerequisites are the Rust toolchain pinned in `rust-toolchain.toml` and the Cap’n Proto and Protobuf compilers used by `build.rs`. Rustup selects the pinned toolchain automatically.
 
 ```bash
 # Correctness, real-corpus round trips, validation, and hostile-input tests
