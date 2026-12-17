@@ -27,11 +27,12 @@ impl Compression {
         }
     }
     fn options(self) -> Options {
+        let limit = binostr::protocol::MAX_MESSAGE_BYTES;
         let options = Options::default()
-            .with_limits(2 << 20, 2 << 20)
+            .with_limits(limit, limit)
             .with_no_delay()
             .with_utf8()
-            .with_backpressure_boundary(2 << 20);
+            .with_backpressure_boundary(limit);
         match self {
             Self::Off => options.without_compression(),
             Self::Takeover => options
@@ -77,9 +78,10 @@ impl Compression {
     }
 }
 
-pub async fn connect(
+pub async fn connect_profile(
     url: &str,
     compression: Compression,
+    profile: Option<&str>,
 ) -> Result<(WebSocket<Tap>, Observations)> {
     let parsed: hyper::Uri = url.parse()?;
     if parsed.scheme_str() != Some("ws") {
@@ -91,14 +93,36 @@ pub async fn connect(
     ))
     .await?;
     let (tap, stats) = Tap::new(stream)?;
-    let ws = WebSocket::handshake(url.parse()?, tap, compression.options()).await?;
+    let mut request = yawc::HttpRequest::builder();
+    if let Some(profile) = profile {
+        request = request.header("sec-websocket-protocol", profile);
+    }
+    let ws = WebSocket::handshake_with_request(url.parse()?, tap, compression.options(), request)
+        .await?;
     compression.verify(&stats)?;
+    if let Some(profile) = profile {
+        let header = format!("sec-websocket-protocol: {profile}");
+        if !stats
+            .lock()
+            .unwrap()
+            .rx
+            .handshake
+            .as_deref()
+            .unwrap_or("")
+            .to_lowercase()
+            .lines()
+            .any(|line| line == header)
+        {
+            return Err("binary profile not negotiated".into());
+        }
+    }
     Ok((ws, stats))
 }
 
-pub async fn accept(
+pub async fn accept_profile(
     listener: &TcpListener,
     compression: Compression,
+    profile: Option<&'static str>,
 ) -> Result<(WebSocket<HttpStream>, Observations)> {
     let (socket, _) = listener.accept().await?;
     let (tap, stats) = Tap::new(socket)?;
@@ -107,8 +131,21 @@ pub async fn accept(
     let service = hyper::service::service_fn(move |mut request| {
         let sender = sender.clone();
         async move {
-            let (response, upgrade) =
+            let offered = request
+                .headers()
+                .get("sec-websocket-protocol")
+                .and_then(|h| h.to_str().ok());
+            if profile.is_some() && offered != profile {
+                return Err(yawc::WebSocketError::InvalidUpgradeHeader);
+            }
+            let (mut response, upgrade) =
                 WebSocket::upgrade_with_options(&mut request, compression.options())?;
+            if let Some(profile) = profile {
+                response.headers_mut().insert(
+                    "sec-websocket-protocol",
+                    profile.parse().expect("static profile token"),
+                );
+            }
             if let Some(tx) = sender.lock().unwrap().take() {
                 tokio::spawn(async move {
                     let _ = tx.send(upgrade.await);

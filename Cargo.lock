@@ -177,6 +177,7 @@ dependencies = [
  "hex",
  "hyper",
  "hyper-util",
+ "libc",
  "negentropy",
  "notepack",
  "postcard",

@@ -1,6 +1,6 @@
 # Controlled Nostr transport benchmark plan
 
-Status: execution authorized 2026-12-17. Phase 1 dependency proof passes; phase 2 in progress. External source pins selected; prepared image identity/interoperability remain pending.
+Status: execution authorized 2026-12-17. Nine-cell publish/fetch smoke and malformed-frame proof pass. Process measurement work started. External source pins selected; prepared image identity/interoperability pending.
 
 Question: does binary encoding improve Nostr transport efficiency under controlled conditions?
 
@@ -151,7 +151,7 @@ Files: Cargo manifest/lock, `rust-toolchain.toml`, `transport.toml`, private wor
 
 - [x] Restore runnable baseline with locked dependencies/schema compilers; record pre-existing failures. Keep unrelated codec upgrades outside change.
 - [x] Inspect WebSocket candidates for both-direction PMD, frame access and dictionary reset. Prove these in smallest real connection before choosing dependency; retain useful probe in eventual shared path. Codec matrix belongs to phase 2.
-- [ ] Select existing maintained Negentropy V1 library; verify bounded reference vectors and two-library-instance exchange. Check pinned strfry protocol version in source; actual cross-peer exchange belongs to phase 5.
+- [x] Select existing maintained Negentropy V1 library; verify bounded reference vectors and two-library-instance exchange. Check pinned strfry protocol version in source; actual cross-peer exchange belongs to phase 5.
 - [ ] Pin external FIPS/strfry commits, submodules, build inputs, image content IDs and tools. Accept external checkout paths; verify source and binary identity. Run prepared immutable images in publication; upstream mutable `latest` tag alone is not pin.
 - [x] Add seed/epoch manifest and signed synthetic fixtures with `secp256k1`; reuse existing ID computation. Freeze RNG/version, signing randomness and selection order. Optional tracked corpus keeps provenance warning.
 - [x] Add short AGENTS/STYLE guidance only for rules that change work here. Keep current validation library/formatting. No imported GSD workflow or unrelated SDK architecture.
@@ -164,11 +164,11 @@ Gate: selected dependencies demonstrate required capabilities without full proto
 
 Files: `src/protocol.rs`, `src/lib.rs`, benchmark entry/private session code, protocol tests/vectors, Python interop checker.
 
-- [ ] Add EVENT publish/delivery, REQ, OK, EOSE and CLOSE using shared filter/store rules above. Reuse positional event serde; reject trailing items under transport profile. Keep protocol adapters limited to benchmark requirements.
-- [ ] Add minimal in-memory store and real TCP/WS client/server. One implementation for all codecs; same validation, filter selection, no-cache defaults and bounded queues.
-- [ ] Run all nine cells. Standard JSON text frames work without custom subprotocol; binary profiles use negotiated version. Enforce message/decompression/queue bounds before accumulation and avoid codec-specific size exclusions.
-- [ ] Persist handshake and observed frames per direction, including actual compressed-message count. Verify RSV1 on first data fragment only, reconstructed payload and takeover parameters. Independent inflater probe checks cross-message history/reset; size reduction or absent `no_context_takeover` alone proves neither. Fresh connection resets state. Reject silent downgrade; PMD may legitimately leave messages uncompressed, so record threshold/observations.
-- [ ] Extend independent Python decoding for new JSON/CBOR/MessagePack envelopes. Preserve existing interop vectors.
+- [x] Add EVENT publish/delivery, REQ, OK, EOSE and CLOSE using shared filter/store rules above. Reuse positional event serde; reject trailing items under transport profile. Keep protocol adapters limited to benchmark requirements.
+- [x] Add minimal in-memory store and real TCP/WS client/server. One implementation for all codecs; same validation, filter selection, no-cache defaults and bounded queues.
+- [x] Run all nine cells. Standard JSON text frames work without custom subprotocol; binary profiles use negotiated version. Enforce message/decompression/queue bounds before accumulation and avoid codec-specific size exclusions.
+- [x] Persist handshake and observed frames per direction, including actual compressed-message count. Verify RSV1 on first data fragment only, reconstructed payload and takeover parameters. Independent inflater probe checks cross-message history/reset; size reduction or absent `no_context_takeover` alone proves neither. Fresh connection resets state. Reject silent downgrade; PMD may legitimately leave messages uncompressed, so record threshold/observations.
+- [x] Extend independent Python decoding for new JSON/CBOR/MessagePack envelopes. Preserve existing interop vectors.
 
 Proof: signed publish/fetch oracle matches; altered ID/signature rejected; denied PMD cannot appear compressed. Probe demonstrates actual history use when enabled and independence when disabled in both directions. Valid fragmentation round-trips; illegal RSV1/trailing items and inflated-size overflow fail. Empty-list and `limit: 0` filters cannot leak stored events; later live matches still arrive.
 
@@ -273,6 +273,8 @@ Useful proof owners: event fidelity and mutation rejection in existing validatio
 ## Decisions and dependencies
 
 Raw scope, workload coverage and guidance ownership fixed above. Failed architectural assumption requires plan correction, not silent library/profile substitution. External image preparation remains prerequisite for peer/FIPS gates; independent Rust work proceeds with proven transport dependencies.
+
+Yawc 0.5.0 dependency deviation: real malformed-control-frame test exposed missing RSV1 rejection. Existing bounded wire observer enforces this rule before bytes reach library. Keep regression proof and same guard across every codec; no dependency fork. Malformed control, continuation and unnegotiated data frame proofs pass.
 
 ## Claim boundary
 

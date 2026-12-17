@@ -6,3 +6,4 @@ pymongo==4.15.5
 protobuf==6.33.0
 pycapnp==2.2.2
 thrift==0.22.0
+dnspython==2.9.2

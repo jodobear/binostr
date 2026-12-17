@@ -31,3 +31,4 @@ topology = "testing/static/configs/topologies/chain.yaml"
 [external.strfry]
 repository = "https://github.com/hoytech/strfry.git"
 revision = "e96f967323b5a8ce375e0f3417d17722d8e15402"
+negentropy_revision = "929c591b6c7a444bd106ee884c760568936dfef8"

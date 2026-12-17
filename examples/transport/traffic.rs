@@ -47,6 +47,13 @@ impl Direction {
         }
         while self.pending.len() >= 2 {
             let first = self.pending[0];
+            // Yawc 0.5.0 accepts RSV1 on control/continuation frames.
+            // Reject at the observed byte boundary, before its decoder sees them.
+            if first & 0x40 != 0 && !matches!(first & 0x0f, 1 | 2) {
+                self.error = Some("RSV1 is only valid on first data fragment".into());
+                self.pending.clear();
+                break;
+            }
             let masked = self.pending[1] & 128 != 0;
             let short = self.pending[1] & 127;
             let extra = match short {
@@ -91,6 +98,8 @@ impl Direction {
 
 #[derive(Default, Serialize)]
 pub struct Traffic {
+    pub local_addr: String,
+    pub peer_addr: String,
     pub tx: Direction,
     pub rx: Direction,
 }
@@ -103,7 +112,11 @@ pub struct Tap {
 impl Tap {
     pub fn new(socket: TcpStream) -> io::Result<(Self, Observations)> {
         socket.set_nodelay(true)?;
-        let stats = Arc::new(Mutex::new(Traffic::default()));
+        let stats = Arc::new(Mutex::new(Traffic {
+            local_addr: socket.local_addr()?.to_string(),
+            peer_addr: socket.peer_addr()?.to_string(),
+            ..Default::default()
+        }));
         Ok((
             Self {
                 socket,
@@ -122,11 +135,15 @@ impl AsyncRead for Tap {
         let before = buf.filled().len();
         let result = Pin::new(&mut self.socket).poll_read(cx, buf);
         if matches!(result, Poll::Ready(Ok(()))) {
-            self.stats
-                .lock()
-                .unwrap()
-                .rx
-                .observe(&buf.filled()[before..]);
+            let mut stats = self.stats.lock().unwrap();
+            stats.rx.observe(&buf.filled()[before..]);
+            if let Some(error) = &stats.rx.error {
+                buf.set_filled(before);
+                return Poll::Ready(Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    error.clone(),
+                )));
+            }
         }
         result
     }

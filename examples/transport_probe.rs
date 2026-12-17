@@ -28,14 +28,14 @@ async fn probe(mode: Compression) -> Result<serde_json::Value> {
     let listener = TcpListener::bind("127.0.0.1:0").await?;
     let url = format!("ws://{}/", listener.local_addr()?);
     let peer = tokio::spawn(async move {
-        let (mut ws, _) = socket::accept(&listener, mode).await?;
+        let (mut ws, _) = socket::accept_profile(&listener, mode, None).await?;
         for _ in 0..2 {
             let frame = ws.next_frame().await?;
             ws.send(Frame::binary(frame.payload().clone())).await?;
         }
         Ok::<_, socket::Error>(())
     });
-    let (mut ws, stats) = socket::connect(&url, mode).await?;
+    let (mut ws, stats) = socket::connect_profile(&url, mode, None).await?;
     let mut payload = vec![0; 8192];
     rand::rngs::StdRng::seed_from_u64(42).fill_bytes(&mut payload);
     for _ in 0..2 {
@@ -124,4 +124,103 @@ async fn main() -> Result<()> {
         println!("{}", serde_json::to_string(&report)?);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod wire_tests {
+    use super::*;
+    #[tokio::test]
+    async fn unnegotiated_or_illegal_compression_bits_are_rejected() {
+        use tokio::io::AsyncWriteExt;
+        for first in [0xc9, 0xc0, 0xc1] {
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("ws://{}/", listener.local_addr().unwrap());
+            let peer = tokio::spawn(async move {
+                let (mut ws, _) = socket::accept_profile(&listener, Compression::Off, None)
+                    .await
+                    .unwrap();
+                assert!(ws.next_frame().await.is_err());
+            });
+            let stream = tokio::net::TcpStream::connect(listener_address(&url))
+                .await
+                .unwrap()
+                .into_std()
+                .unwrap();
+            let mut injector =
+                tokio::net::TcpStream::from_std(stream.try_clone().unwrap()).unwrap();
+            let (tap, _) =
+                traffic::Tap::new(tokio::net::TcpStream::from_std(stream).unwrap()).unwrap();
+            let _ws = yawc::WebSocket::handshake(
+                url.parse().unwrap(),
+                tap,
+                yawc::Options::default().without_compression(),
+            )
+            .await
+            .unwrap();
+            // Masked empty PING, continuation, or TEXT with forbidden RSV1.
+            injector
+                .write_all(&[first, 0x80, 1, 2, 3, 4])
+                .await
+                .unwrap();
+            tokio::time::timeout(std::time::Duration::from_secs(5), peer)
+                .await
+                .unwrap()
+                .unwrap();
+        }
+    }
+    #[tokio::test]
+    async fn inflated_message_limit_rejects_small_compressed_bomb() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("ws://{}/", listener.local_addr().unwrap());
+        let peer = tokio::spawn(async move {
+            let (mut ws, _) = socket::accept_profile(&listener, Compression::Takeover, None)
+                .await
+                .unwrap();
+            assert!(ws.next_frame().await.is_err());
+        });
+        let (mut ws, _) = socket::connect_profile(&url, Compression::Takeover, None)
+            .await
+            .unwrap();
+        ws.send(Frame::binary(vec![0; 3 << 20])).await.unwrap();
+        tokio::time::timeout(std::time::Duration::from_secs(5), peer)
+            .await
+            .unwrap()
+            .unwrap();
+    }
+    #[tokio::test]
+    async fn valid_fragmentation_returns_original_complete_message() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("ws://{}/", listener.local_addr().unwrap());
+        let peer = tokio::spawn(async move {
+            let (mut ws, _) = socket::accept_profile(&listener, Compression::Off, None)
+                .await
+                .unwrap();
+            assert_eq!(
+                ws.next_frame().await.unwrap().payload().as_ref(),
+                vec![42; 16384]
+            );
+        });
+        let stream = tokio::net::TcpStream::connect(listener_address(&url))
+            .await
+            .unwrap();
+        let (tap, observations) = traffic::Tap::new(stream).unwrap();
+        let mut ws = yawc::WebSocket::handshake(
+            url.parse().unwrap(),
+            tap,
+            yawc::Options::default()
+                .without_compression()
+                .with_max_fragment_size(4096),
+        )
+        .await
+        .unwrap();
+        ws.send(Frame::binary(vec![42; 16384])).await.unwrap();
+        tokio::time::timeout(std::time::Duration::from_secs(5), peer)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(observations.lock().unwrap().tx.frames > 1);
+    }
+    fn listener_address(url: &str) -> &str {
+        url.strip_prefix("ws://").unwrap().trim_end_matches('/')
+    }
 }

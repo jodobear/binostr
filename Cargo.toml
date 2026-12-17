@@ -72,6 +72,10 @@ bytes = "1"
 hyper = { version = "1.11", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 negentropy = "=0.5.3"
+libc = "0.2"
+
+[features]
+allocation-instrumentation = []
 
 [[bench]]
 name = "serialize"
