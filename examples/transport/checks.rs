@@ -173,7 +173,7 @@ async fn auth_binds_kind_time_url_and_connection_challenge_count_excludes_auth()
 async fn concurrent_live_recipients_and_reconnect_catchup_remain_validated() {
     for format in session::FORMATS {
         for mode in Compression::ALL {
-            let live = run("live:16", format, mode, 4).await.unwrap();
+            let live = run("live:16:10", format, mode, 4).await.unwrap();
             assert_eq!(live["validated_deliveries"], 44);
             assert_eq!(live["validated_unique_events"], 4);
             let reconnect = run("reconnect", format, mode, 4).await.unwrap();

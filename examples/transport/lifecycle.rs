@@ -152,6 +152,7 @@ pub async fn live(
     let issue_start = tokio::time::Instant::now();
     let monotonic_start = resources::monotonic_ns()?;
     let period_ns = 1_000_000_000 / case.offered_rate;
+    let issue_window = Duration::from_nanos(case.events.len() as u64 * period_ns);
     let mut ticks = tokio::time::interval_at(issue_start, Duration::from_nanos(period_ns));
     let mut issued = BTreeMap::new();
     let mut pending = BTreeMap::new();
@@ -160,6 +161,13 @@ pub async fn live(
     while next < case.events.len() || !pending.is_empty() {
         tokio::select! {
             _ = ticks.tick(), if next < case.events.len() => {
+                if issue_start.elapsed() >= issue_window {
+                    for (index, sample) in samples.iter_mut().enumerate().skip(next) {
+                        sample.scheduled_ns = monotonic_start + index as u64 * period_ns;
+                    }
+                    next = case.events.len();
+                    continue;
+                }
                 let index = next;
                 next += 1;
                 samples[index].scheduled_ns = monotonic_start + index as u64 * period_ns;
@@ -180,12 +188,7 @@ pub async fn live(
             }
         }
     }
-    let issue_window = Duration::from_nanos(case.events.len() as u64 * period_ns);
     tokio::time::sleep_until(issue_start + issue_window).await;
-    let drain_ns = issue_start
-        .elapsed()
-        .saturating_sub(issue_window)
-        .as_nanos();
     final_set.send(Some(Arc::new(issued.keys().copied().collect())))?;
     close(&mut publisher).await?;
     let mut deliveries = Vec::with_capacity(case.clients * issued.len());
@@ -195,6 +198,10 @@ pub async fn live(
         app_tx += tx;
         app_rx += rx;
     }
+    let drain_ns = issue_start
+        .elapsed()
+        .saturating_sub(issue_window)
+        .as_nanos();
     let duration = start.elapsed().as_nanos();
     let counters = measured.finish();
     let expected_store = dataset::set_summary(issued.keys().copied().collect());
