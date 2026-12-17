@@ -24,6 +24,7 @@ pub mod notepack;
 mod positional;
 pub mod postcard;
 pub mod proto;
+pub mod protocol;
 mod reference_wire;
 pub mod sampler;
 pub mod stats;
