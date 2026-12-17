@@ -1,5 +1,5 @@
 use binostr::{
-    protocol::{self, Filter, Message},
+    protocol::{self, CountResponse, Filter, Message, NegPayload},
     stats::Format,
     validation, EventLoader,
 };
@@ -26,6 +26,24 @@ fn signed_publish_delivery_and_control_messages_preserve_semantics() {
         Message::Ok(event.id_hex(), true, String::new()),
         Message::Eose("sub".into()),
         Message::Close("sub".into()),
+        Message::AuthChallenge("nonce".into()),
+        Message::Auth(event.clone()),
+        Message::Count("count".into(), vec![Filter::default()]),
+        Message::CountResult(
+            "count".into(),
+            CountResponse {
+                count: 1,
+                approximate: None,
+            },
+        ),
+        Message::NegOpen(
+            "sync".into(),
+            Filter::default(),
+            NegPayload::new(vec![0x61, 0], false),
+        ),
+        Message::NegMsg("sync".into(), NegPayload::new(vec![0x61, 0], false)),
+        Message::NegClose("sync".into()),
+        Message::NegErr("sync".into(), "closed: unknown session".into()),
     ];
     for format in FORMATS {
         for expected in &messages {
@@ -39,6 +57,18 @@ fn signed_publish_delivery_and_control_messages_preserve_semantics() {
             trailing.push(0);
             assert!(protocol::decode(&trailing, format).is_err());
         }
+    }
+}
+
+#[test]
+fn raw_negentropy_is_native_binary_and_has_same_frame_budget() {
+    let message = Message::NegMsg("sync".into(), NegPayload::new(vec![0x61, 0xff, 0], true));
+    assert!(protocol::encode(&message, Format::Json).is_err());
+    for format in [Format::CborPacked, Format::MessagePack] {
+        let bytes = protocol::encode(&message, format).unwrap();
+        assert_eq!(protocol::decode(&bytes, format).unwrap(), message);
+        let too_big = Message::NegMsg("sync".into(), NegPayload::new(vec![0; 4097], true));
+        assert!(protocol::encode(&too_big, format).is_err());
     }
 }
 

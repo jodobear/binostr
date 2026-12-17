@@ -115,11 +115,62 @@ fn main() {
             binostr::protocol::Message::Close("sub".into()),
             serde_json::json!(["CLOSE", "sub"]),
         ),
+        (
+            "auth_challenge",
+            binostr::protocol::Message::AuthChallenge("nonce".into()),
+            serde_json::json!(["AUTH", "nonce"]),
+        ),
+        (
+            "auth_event",
+            binostr::protocol::Message::Auth(event.clone()),
+            serde_json::json!(["AUTH", binostr::event::NostrEventJson::from(&event)]),
+        ),
+        (
+            "count",
+            binostr::protocol::Message::Count("count".into(), vec![Default::default()]),
+            serde_json::json!(["COUNT", "count", {}]),
+        ),
+        (
+            "count_result",
+            binostr::protocol::Message::CountResult(
+                "count".into(),
+                binostr::protocol::CountResponse {
+                    count: 7,
+                    approximate: None,
+                },
+            ),
+            serde_json::json!(["COUNT", "count", {"count": 7}]),
+        ),
+        (
+            "neg_open",
+            binostr::protocol::Message::NegOpen(
+                "sync".into(),
+                Default::default(),
+                binostr::protocol::NegPayload::new(vec![0x61, 0, 0xff], false),
+            ),
+            serde_json::json!(["NEG-OPEN", "sync", {}, "6100ff"]),
+        ),
+        (
+            "neg_msg_raw",
+            binostr::protocol::Message::NegMsg(
+                "sync".into(),
+                binostr::protocol::NegPayload::new(vec![0x61, 0, 0xff], true),
+            ),
+            serde_json::json!(["NEG-MSG", "sync", {"$binary_hex": "6100ff"}]),
+        ),
+        (
+            "neg_close",
+            binostr::protocol::Message::NegClose("sync".into()),
+            serde_json::json!(["NEG-CLOSE", "sync"]),
+        ),
     ];
     let mut transport = BTreeMap::new();
     for (name, message, expected) in messages {
         let mut wires = BTreeMap::new();
         for format in [Format::Json, Format::CborPacked, Format::MessagePack] {
+            if name == "neg_msg_raw" && format == Format::Json {
+                continue;
+            }
             let bytes = binostr::protocol::encode(&message, format).unwrap();
             wires.insert(format.config_key(), serde_json::json!({"bytes_hex": hex::encode(&bytes), "bytes_sha256": hex::encode(Sha256::digest(&bytes))}));
         }

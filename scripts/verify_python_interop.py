@@ -249,8 +249,10 @@ def main() -> None:
             assert hashlib.sha256(data).hexdigest() == wire["bytes_sha256"]
             actual = {"json": json.loads, "cbor_packed": cbor2.loads,
                       "msgpack": lambda b: msgpack.unpackb(b, raw=False)}[codec](data)
-            if actual[0] == "EVENT" and codec != "json":
+            if (actual[0] == "EVENT" or (actual[0] == "AUTH" and isinstance(actual[-1], list))) and codec != "json":
                 actual[-1] = event_from_sequence(actual[-1])
+            if actual[0] in ("NEG-OPEN", "NEG-MSG") and isinstance(actual[-1], bytes):
+                actual[-1] = {"$binary_hex": actual[-1].hex()}
             assert actual == vector["expected"], (name, codec, actual)
     print("PASS transport messages / independent JSON, CBOR, MessagePack decoders")
     verify_json()
