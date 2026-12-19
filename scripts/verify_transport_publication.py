@@ -43,7 +43,12 @@ def verify(root, checks):
         for item in evidence['files']:
             verify_file(source / item['path'], item)
             if '/' not in item['path'] and (exported / item['path']).is_file():
-                verify_file(exported / item['path'], item)
+                if item['path'].endswith('.json'):
+                    actual = json.dumps(read(exported / item['path']), sort_keys=True)
+                    expected = json.dumps(read(source / item['path']), sort_keys=True)
+                    require(actual == expected, f'exported JSON changed: {exported / item["path"]}')
+                else:
+                    verify_file(exported / item['path'], item)
             verified_files += 1
         rows = [read(p) for p in sorted(source.glob('*/result.json'))]
         counts = dict(collections.Counter(r['outcome'] for r in rows))

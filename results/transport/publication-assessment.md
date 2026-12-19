@@ -19,7 +19,7 @@ Capture logs establish kernel drops, not their scheduling/storage cause. Existin
 
 ## Verified closure
 
-`publication-audit.json` checks raw evidence against committed file sizes/SHA-256, exported top-level artifacts against raw hashes, outcome counts, both 909-cell schedules, network coverage unions, cleanup and 905 compatible pairs. Coverage union does not pool fresh-mesh repetitions. Failed variants remain four unavailable allocation joins. Tamper control changes equal-length scratch bytes and requires rejection; original evidence untouched.
+`publication-audit.json` checks raw evidence against committed file sizes/SHA-256, exported top-level artifact values, outcome counts, both 909-cell schedules, network coverage unions, cleanup and 905 compatible pairs. Raw JSON hashes verify original bytes; exported formatting may differ. Coverage union does not pool fresh-mesh repetitions. Failed variants remain four unavailable allocation joins. Tamper control changes equal-length scratch bytes and requires rejection; original evidence untouched.
 
 Contributor/CI-equivalent local checks reran: formatting, clippy, 86 Rust tests, deterministic vectors, nine-cell release WebSockets, independent Python decoders, eight accounting tests, existing Criterion summary regeneration and tracked-artifact diff. Logs and hashes retained. Remote hosted CI unavailable in this local publication; no claim that it ran.
 

@@ -18,6 +18,10 @@ def file_digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def save_compact(path, value):
+    path.write_text(json.dumps(value, separators=(',', ':')) + '\n')
+
+
 def stock_report(source, rows):
     groups = collections.defaultdict(list)
     for row in rows:
@@ -94,7 +98,10 @@ def export(source, destination, archive=None):
     for name in ('campaign.json', 'network.json', 'baseline.json', 'summary.json', 'report.json', 'report.md', 'schedule.json', 'host-conditions.json', 'cleanup.json'):
         path = source / name
         if path.exists():
-            shutil.copyfile(path, destination / name)
+            if path.suffix == '.json':
+                save_compact(destination / name, json.loads(path.read_text()))
+            else:
+                shutil.copyfile(path, destination / name)
     files = []
     for path in sorted(source.rglob('*')):
         if path.is_file():
@@ -115,7 +122,7 @@ def export(source, destination, archive=None):
         manifest['archive'] = {'path': str(archive), 'bytes': archive.stat().st_size, 'sha256': file_digest(archive)}
     if (source / 'campaign.json').exists() and json.loads((source / 'campaign.json').read_text())['variant'] == 'timing':
         chart(source / 'report.json', destination / 'comparison.html')
-    bench.save(destination / 'evidence.json', manifest)
+    save_compact(destination / 'evidence.json', manifest)
     return manifest
 
 

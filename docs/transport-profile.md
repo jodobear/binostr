@@ -95,6 +95,8 @@ All scripts retain failures, raw JSON/captures/logs, generated config, actual pe
 
 Export compact reports, interactive comparison figure and raw-evidence hashes with `python3 scripts/export_transport.py --source CAMPAIGN --output results/transport/NAME --archive "$TMPDIR/NAME.tar.gz"`. Archive optional, must be new path outside source. Figure uses measured repetition points; no pooled percentiles. Capture filter counts benchmark TCP or FIPS UDP2121, excludes ARP/unrelated underlay services. Capture process counters cover capture lifetime including idle windows; sampler overhead separate.
 
+Tracked generated JSON uses compact serialization. Inspect with `python3 -m json.tool FILE`. Exported JSON values must match retained originals; raw-file sizes/hashes still verify original bytes. Compaction preserves all values, failure records and evidence paths. Markdown reports remain readable.
+
 Capture buffer fixed at 16384 KiB after pilot kernel drops. Future manifests retain tool/hash, invocation, buffer settings and Python version; allocation joins require matching capture policy. SIGTERM follows interrupt cleanup and preserves unavailable partial rows. Network memory log indexes once; per-case summaries reuse aligned samples. Sampler overhead covers its file lifetime, may span cases; never sum repeated counters.
 
 Each native campaign retains executable and sampler copies. Docker node identities, underlay addresses and host PIDs recorded for route/accounting audit and cleanup. Network collection reuses one pinned tooling container; each capture owns its tcpdump child through stdin closure. Partial reports list declared but unrecorded cells.

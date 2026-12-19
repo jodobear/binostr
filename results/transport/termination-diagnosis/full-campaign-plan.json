@@ -1,8 +1,1 @@
-{
-  "source_revision": "9ab268dca892446debf017dd35d694b7eb3f098d",
-  "repetitions": 3,
-  "expected_cells_per_variant": 909,
-  "policy": "fresh complete schedules; prior partials retained; owned transient user-service MainPID and state polled at 45 seconds",
-  "signal_capture": "supervisor siginfo plus controller sigtimedwait; forward owned child group; bounded cleanup",
-  "recorder_sha256": "e6c044bdc8dcaeace1c73415f4741e57478baf3dab627817326f55bd40bbe3b1"
-}
+{"source_revision":"9ab268dca892446debf017dd35d694b7eb3f098d","repetitions":3,"expected_cells_per_variant":909,"policy":"fresh complete schedules; prior partials retained; owned transient user-service MainPID and state polled at 45 seconds","signal_capture":"supervisor siginfo plus controller sigtimedwait; forward owned child group; bounded cleanup","recorder_sha256":"e6c044bdc8dcaeace1c73415f4741e57478baf3dab627817326f55bd40bbe3b1"}
