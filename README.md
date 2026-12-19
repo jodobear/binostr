@@ -133,4 +133,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). At minimum, run `cargo fmt --all -- --ch
 
 MIT. See [LICENSE](LICENSE). The code license does not establish provenance or redistribution rights for the tracked corpus; that is the outstanding data-governance issue described above.
 
-Transport execution checkpoint and retained evidence: [results/transport](results/transport/README.md). Full publication remains incomplete.
+Transport benchmark, repeated campaigns and retained evidence: [results/transport](results/transport/README.md).
