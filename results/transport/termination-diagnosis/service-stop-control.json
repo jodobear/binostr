@@ -1,0 +1,42 @@
+{
+  "unit": "binostr-signal-control-1797676645267673870",
+  "start_command": [
+    "systemd-run",
+    "--user",
+    "--collect",
+    "--unit",
+    "binostr-signal-control-1797676645267673870",
+    "--property=KillMode=mixed",
+    "--property=TimeoutStopSec=60",
+    "/home/yo/.cache/tmp/binostr-signal-diagnosis/controller_watch",
+    "/home/yo/.cache/tmp/binostr-signal-diagnosis/systemd-control.jsonl",
+    "/usr/bin/python3",
+    "-c",
+    "import time;time.sleep(120)"
+  ],
+  "state_before_stop": "MainPID=4187085\nActiveState=active\n",
+  "signals": [
+    {
+      "event": "start",
+      "wall_ns": 1797676645324911839,
+      "pid": 4187085,
+      "child_pid": 4187086
+    },
+    {
+      "event": "signal",
+      "wall_ns": 1797676645347296395,
+      "signal": 15,
+      "sender_pid": 1425,
+      "sender_uid": 1000,
+      "code": 0,
+      "sender_comm": "systemd",
+      "sender_exe": "unavailable"
+    },
+    {
+      "event": "exit",
+      "wall_ns": 1797676645547402304,
+      "exit_code": 143
+    }
+  ],
+  "passed": true
+}

@@ -100,3 +100,5 @@ Capture buffer fixed at 16384 KiB after pilot kernel drops. Future manifests ret
 Each native campaign retains executable and sampler copies. Docker node identities, underlay addresses and host PIDs recorded for route/accounting audit and cleanup. Network collection reuses one pinned tooling container; each capture owns its tcpdump child through stdin closure. Partial reports list declared but unrecorded cells.
 
 Native capture starts after fixture/warm-up readiness and warm-up TCP teardown, before measured connections open. Network captures must contain both directions of every expected path edge. Missing edges reject packet evidence.
+
+Long campaigns may run in a scoped transient user service when tool-owned exec sessions terminate unexpectedly. Record unit name/MainPID, controller sender logs and invocation; poll actual service state. Explicit stop must forward SIGTERM and clean owned children. This changes orchestration lifetime only; retain interrupted campaigns separately.

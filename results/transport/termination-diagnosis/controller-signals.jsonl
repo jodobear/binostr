@@ -1,0 +1,1 @@
+{"wall_ns": 1797676575545938149, "controller_pid": 4075994, "signal": 15, "sender_pid": 4075987, "sender_uid": 1000, "code": 0, "sender_comm": "controller_watc", "sender_exe": "/home/yo/.cache/tmp/binostr-signal-diagnosis/controller_watch", "phase": "binostr-publication-watched-timing"}
