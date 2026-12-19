@@ -304,3 +304,5 @@ Network collector review: replaced per-snapshot/per-capture Docker startup with 
 Clean FIPS campaign at ad7d60b completed 360/360 cells, three blocks across 0–4 hops; all expected directed edges independently verified. Publication review caught native capture starting before warm-up. Move capture after warm-up readiness/teardown; zero-warm-up pilot evidence unaffected. Add required-edge rejection before remaining profiles.
 
 Warm-up exclusion proof passed all nine cells; captured TCP port pairs match measured sessions only. Empty-filter direct-path proof rejects missing directed-edge evidence. Existing teardown accounting test reused with shared port-aware helper.
+
+2026-12-19 resume: moderate FIPS 288/288 and matching direct control 72/72 passed. Slow FIPS paused with 266 passes, two 120 s client timeouts, one interrupted cell and 19 unrun cells. Resume interrupted/unrun cells in a separate fresh-mesh segment; preserve original failures and segment boundary. Remaining direct controls, repeated stock baseline, capture control and both 909-cell publication variants pending.
