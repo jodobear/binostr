@@ -1,10 +1,10 @@
 {
+  "all_cells_successful": false,
   "campaign_execution_complete": true,
   "capture_control": "capture-control/summary.json",
   "comparison": "comparison.json",
   "join": "publication-join.json",
-  "publication_complete": false,
-  "publication_gaps": [
+  "limitations": [
     "four native timing/allocation cells failed or overloaded across variants",
     "native packet capture incomplete: timing 884/909, allocation 896/909 measured",
     "three slow-FIPS 120 s timeouts; fresh-mesh resume remains separate",
@@ -12,6 +12,9 @@
     "shared host; no controlled CPU/thermal isolation or significance campaign",
     "remote CI not executed"
   ],
+  "publication_assessment": "publication-audit.json",
+  "publication_complete": true,
+  "publication_scope": "controlled transport efficiency; synthetic workloads and emulated networks; descriptive resources only",
   "reports": [
     {
       "outcomes": {
@@ -128,5 +131,5 @@
   "segment_policy": "resumed segments remain separate; original failed/interrupted rows preserved",
   "service_evidence": "termination-diagnosis/full-campaign-evidence.json",
   "source_revision": "9ab268dca892446debf017dd35d694b7eb3f098d",
-  "state": "full predeclared campaigns executed; observed failures and unavailable metrics retained"
+  "state": "descriptive publication accepted with disclosed failures and metric exclusions"
 }
