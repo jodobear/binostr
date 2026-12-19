@@ -1,125 +1,79 @@
 # Binostr
 
-Binostr is a reproducible benchmark, robustness suite, and interoperability test bed for binary representations of [Nostr NIP-01 events](https://github.com/nostr-protocol/nips/blob/master/01.md).
+Reproducible codec and transport benchmarks for [Nostr NIP-01 events](https://github.com/nostr-protocol/nips/blob/master/01.md).
 
-The project is standards-first. A custom wire format is a useful performance reference, but not the default choice unless its end-to-end benefit survives validation, framing, allocation, interoperability, evolution, and maintenance costs.
+**These results do not justify binary transport's added complexity as the default. JSON plus compression remains the sensible choice. Binary savings often shrink or reverse with compression, with occasional CPU and latency regressions.**
 
-## Evidence and scope
+Binary can help bandwidth-constrained synchronization. Production-relay benefit remains unproven.
 
-Current corpus uses 50,000 deterministic signed synthetic events from shared transport fixtures. [Provenance, redistribution and privacy review](data/README.md), [content manifest](data/corpus-manifest.json). Synthetic frequencies represent controlled inputs, not measured Nostr prevalence.
+## Results
 
-[Transport results](results/transport/README.md) retain actual WebSocket/FIPS measurements, failures and resource limits. Fresh [allocation/snapshot](results/latest.md) and [three-run Criterion results](results/criterion-repeatability.md) use clean `ee3f3c6`, 1,000 sampled synthetic events and recorded host conditions. Historical real-corpus results remain separate and privately preserved. Full-validation cross-run ranges span 12.6% to 582.1%; all three runs remain included. This shared-host campaign supports no close speed ordering.
+### Transport efficiency
 
-Separate [poi replication](results/poi-publication/README.md) uses clean `1729838`, identical synthetic sample and three publication-profile Criterion runs. Full-validation ranges span 0.07% to 4.59%. Raw samples, setup failure and host observations retained; hosts remain separate. These codec measurements do not replace network campaigns or establish production relay gains.
+Benchmark-only Rust relay/client, real TCP/WebSockets, identical validation and caching across JSON, packed CBOR and MessagePack. Actual permessage-deflate negotiation and context takeover verified. Stock strfry and external FIPS supply independent references.
 
-Choose a codec using validated useful events per second, bounded memory, compression and interoperability in the intended workload. Existing codec representations remain unchanged. [SDK measurement boundaries](docs/sdk-design.md).
+![TCP byte savings against matching JSON for mixed traffic](docs/figures/transport-byte-savings.svg)
 
-## Real-WebSocket transport experiment
+Mixed 1,000-event workload, three matching successful blocks. Positive saves TCP bytes; negative costs more. CPU/tail comparisons remain descriptive under shared-host scheduling. [Data and regressions](results/transport/README.md).
 
-Benchmark-only Rust relay/client compares JSON, packed CBOR and MessagePack across off/takeover/reset compression, signed workloads and complete NIP-77 hex/raw transfers. Stock strfry reference and external FIPS 0–4-hop orchestration stay separate. [Commands and limits](docs/transport-profile.md), [acceptance plan](docs/transport-benchmark-plan.md). Controlled transport results cannot establish production relay gains.
+### Decode and validation
 
-## Measured event formats
+![Three poi repetitions with per-run 95 percent confidence intervals for owned decode and fully validated ingest](docs/figures/poi-codec-confidence.svg)
+
+`poi`: clean `1729838`, same 1,000 synthetic events, three release Criterion repetitions. Faster decode yields much smaller gains after ID/signature validation. All-format full-validation ranges span 0.07% to 4.59%. Earlier shared-host ranges of 12.6% to 582.1% remain separate. [Poi report](results/poi-publication/README.md), [earlier shared-host report](results/criterion-repeatability.md).
+
+### Reports and interactive graphs
+
+| Evidence | Report | Graphs |
+|---|---|---|
+| Complete WebSocket timing/allocation campaigns | [Results, failures and comparisons](results/transport/README.md) | [Full timing dashboard](results/transport/publication-timing/comparison.html) |
+| Independent codec replication on `poi` | [Snapshot and confidence intervals](results/poi-publication/README.md) | [Decode and validation](results/poi-publication/comparison.html) |
+| Resource-accounting calibration | [Report](results/transport/resource-calibration/report.md) | [Dashboard](results/transport/resource-calibration/comparison.html) |
+| Earlier incomplete timing campaigns | [First partial](results/transport/publication-timing-partial/report.md), [polled partial](results/transport/publication-watched-partial/report.md) | [First partial](results/transport/publication-timing-partial/comparison.html), [polled partial](results/transport/publication-watched-partial/comparison.html) |
+| Actual FIPS, 0 to 4 hops | [Clean](results/transport/fips-clean/report.md), [moderate](results/transport/fips-moderate/report.md), [slow partial](results/transport/fips-slow-partial/report.md), [slow continuation](results/transport/fips-slow-resumed/report.md) | Per-hop metrics in linked reports |
+| Stock strfry JSON baseline | [Report](results/transport/stock-strfry/report.md) | Unsupported takeover cells retained |
+
+GitHub does not render interactive HTML inline. Download an HTML file and open locally. Embedded SVGs come from committed JSON via [chart generator](scripts/render_readme_charts.py), using Matplotlib 3.10.1.
+
+## Scope and limits
+
+- EVENT, REQ, OK, AUTH, COUNT and NIP-77 reconciliation, including missing-event transfers. Mixed traffic, kinds, filters, encrypted messages, subscriptions, live feeds, reconnects and bulk sync.
+- Standard hex and experimental raw NIP-77 remain distinct. Raw can save bytes and still synchronize slower.
+- Real FIPS paths verified; netem simulates impairments. Virtual-link/TCP bytes do not establish physical-wire costs or production deployment gains.
+- Overload/lag, three slow-FIPS timeouts, unavailable captures and unsupported stock takeover remain visible. [Publication assessment](results/transport/publication-assessment.md).
+- Current corpus: 50,000 deterministic signed synthetic events. [Provenance and privacy review](data/README.md), [manifest](data/corpus-manifest.json). Historical real-corpus rights remain undocumented in Git history; replacement did not erase history.
+- Raw evidence stays in private archives; Git retains compact results and hashes. Back up archives with the study.
+
+## Reproduce
+
+Use pinned Rust toolchain and schema compilers listed in [transport setup](docs/transport-profile.md). Full checks, independent Python interoperability and repetition recording: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```sh
+cargo test --locked --all-features --tests --examples
+cargo run --release --locked --example allocation_report
+cargo run --release --locked --example public_report
+BINOSTR_PUBLICATION_BENCH=1 cargo bench --locked --bench zero_copy -- --noplot
+BINOSTR_PUBLICATION_BENCH=1 cargo bench --locked --bench validated -- --noplot
+python3 scripts/export_criterion.py
+```
+
+Preserve seed, event-ID fingerprint, clean source, host metadata and every repetition. Use external `BINOSTR_RESULTS_DIR` during measurement. [Network orchestration](docs/transport-profile.md), [acceptance plan](docs/transport-benchmark-plan.md), [methodology](docs/methodology.md).
+
+## Codec profiles
 
 | Category | Profiles |
 |---|---|
 | Nostr baseline | NIP-01 JSON |
-| Open interoperability candidates | CBOR packed, MessagePack, Protocol Buffers binary, FlatBuffers, FlexBuffers, Apache Avro binary datum, BSON, Apache Thrift Compact |
-| Emerging open-format reference | BEVE Version 2 |
-| Standard envelope with custom Nostr packing | Cap’n Proto packed |
+| Interoperability candidates | Packed CBOR, MessagePack, Protocol Buffers binary, FlatBuffers, FlexBuffers, Avro binary datum, BSON, Thrift Compact |
+| Emerging reference | BEVE Version 2 |
+| Standard envelope with custom packing | Cap'n Proto packed |
 | Rust-only references | bincode, postcard |
 | Nostr-specific references | DannyPack, Notepack |
-| Disabled legacy/profile variants | CBOR string-keyed and integer-keyed maps, Protobuf string fields, unpacked Cap’n Proto |
 
-Why these were included, what else was considered, and the current selection policy are documented in [docs/format-selection.md](docs/format-selection.md). Wire definitions live beside it as CDDL, `.proto`, `.fbs`, `.avsc`, `.thrift`, and `.capnp` files, with explicit profiles for [CBOR](docs/nostr.cbor.md), [MessagePack](docs/nostr.msgpack.md), [FlexBuffers](docs/nostr.flexbuffers.md), and the [BEVE reference](docs/nostr.beve.md).
+[Selection policy and disabled profiles](docs/format-selection.md), [schemas and mappings](docs/), [SDK boundaries](docs/sdk-design.md).
 
-## Reproduce
+## Contributing and license
 
-Prerequisites are the Rust toolchain pinned in `rust-toolchain.toml` and the Cap’n Proto and Protobuf compilers used by `build.rs`. Rustup selects the pinned toolchain automatically.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) and [STYLE.md](STYLE.md). Reuse codecs, fixtures and validation; preserve signed fields and arbitrary tag strings. No performance-order CI assertions.
 
-```bash
-# Correctness, corpus round trips, validation, and hostile-input tests
-cargo test
-
-# Allocation instrumentation runs separately so it cannot skew timings
-cargo run --release --example allocation_report
-
-# Publication snapshot (reads allocations.json; writes latest.{json,md})
-cargo run --release --example public_report
-
-# Statistically sampled benchmark suites
-cargo bench --bench serialize
-cargo bench --bench deserialize
-cargo bench --bench by_kind
-cargo bench --bench by_category
-cargo bench --bench zero_copy
-cargo bench --bench validated
-cargo bench --bench size_analysis
-
-# Publication-profile confidence intervals and tracked summaries
-BINOSTR_PUBLICATION_BENCH=1 cargo bench --bench zero_copy -- --noplot
-BINOSTR_PUBLICATION_BENCH=1 cargo bench --bench validated -- --noplot
-python3 scripts/export_criterion.py
-
-# Record each of three independent runs under one new campaign label
-python3 scripts/record_criterion_run.py record my-host-YYYYMMDD run-1
-# Repeat both publication benches and export before recording run-2 and run-3.
-```
-
-The benchmark seed is stable. Override it for another reproducible sample:
-
-```bash
-BINOSTR_BENCH_SEED=12345 cargo run --release --example public_report
-BINOSTR_BENCH_SEED=12345 cargo bench
-```
-
-Every run prints or stores the event count, seed, and SHA-256 fingerprint of selected event IDs. Preserve all three with results. Set `BINOSTR_PUBLICATION_BENCH=1` for 100 samples, a ten-second target measurement, five-second warm-up, and 95% confidence intervals. `BINOSTR_FAST_BENCH=1` shortens Criterion runs for development and reduces their statistical rigor.
-
-### Independent Python interoperability
-
-This check also requires `python3`, `protoc`, and `flatc`:
-
-```bash
-cargo run --release --example generate_vectors
-python3 -m venv .venv-interop
-.venv-interop/bin/pip install -r scripts/interop-requirements.txt
-.venv-interop/bin/python scripts/verify_python_interop.py
-```
-
-The deterministic fixture is [vectors/interop-v1.json](vectors/interop-v1.json). Fixed dependency versions make the test repeatable; update them deliberately and regenerate the evidence.
-
-## Methodology and limitations
-
-[docs/methodology.md](docs/methodology.md) is the normative methodology. In short:
-
-- every codec goes through one registry and must preserve the same semantic event;
-- record-stream compression uses identical four-byte length framing;
-- native batches are measured separately;
-- reports distinguish owned decode, decode+ID, and full cryptographic validation;
-- allocation requests and latency percentiles are first-class outputs; and
-- decoder truncation and hostile-input tests run across every registered format.
-
-The current synthetic corpus has explicit generation inputs and no collected user data. Historical real-corpus results remain historical. Original bytes are privately preserved; published Git history still contains them. Replacement does not establish missing historical redistribution rights or erase history. See [data/README.md](data/README.md).
-
-## Repository map
-
-```text
-src/                    semantic model, codecs, registry, validation
-docs/                   methodology, selection analysis, SDK design, schemas
-benches/                Criterion throughput, category, and selective-read suites
-examples/               report, vector, corpus, size, and batch tools
-tests/                  registry-wide round trips and malformed-input checks
-vectors/                deterministic cross-language wire fixtures
-results/                snapshots, per-run confidence intervals, repeatability evidence
-scripts/                interoperability and Criterion evidence exporters
-data/                   tracked benchmark corpus
-```
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). At minimum, run `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test`, and the Python interoperability check.
-
-## License
-
-MIT. See [LICENSE](LICENSE). The current synthetic corpus uses the same license. Historical real-event corpus rights remain unknown; its bytes are excluded from current data tree.
-
-Transport benchmark, repeated campaigns and retained evidence: [results/transport](results/transport/README.md).
+[MIT](LICENSE), including current synthetic corpus. Historical real-event corpus rights remain unknown.
