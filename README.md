@@ -10,6 +10,8 @@ Current corpus uses 50,000 deterministic signed synthetic events from shared tra
 
 [Transport results](results/transport/README.md) retain actual WebSocket/FIPS measurements, failures and resource limits. Fresh [allocation/snapshot](results/latest.md) and [three-run Criterion results](results/criterion-repeatability.md) use clean `ee3f3c6`, 1,000 sampled synthetic events and recorded host conditions. Historical real-corpus results remain separate and privately preserved. Full-validation cross-run ranges span 12.6% to 582.1%; all three runs remain included. This shared-host campaign supports no close speed ordering.
 
+Separate [poi replication](results/poi-publication/README.md) uses clean `1729838`, identical synthetic sample and three publication-profile Criterion runs. Full-validation ranges span 0.07% to 4.59%. Raw samples, setup failure and host observations retained; hosts remain separate. These codec measurements do not replace network campaigns or establish production relay gains.
+
 Choose a codec using validated useful events per second, bounded memory, compression and interoperability in the intended workload. Existing codec representations remain unchanged. [SDK measurement boundaries](docs/sdk-design.md).
 
 ## Real-WebSocket transport experiment
@@ -35,7 +37,7 @@ Why these were included, what else was considered, and the current selection pol
 Prerequisites are the Rust toolchain pinned in `rust-toolchain.toml` and the Cap’n Proto and Protobuf compilers used by `build.rs`. Rustup selects the pinned toolchain automatically.
 
 ```bash
-# Correctness, real-corpus round trips, validation, and hostile-input tests
+# Correctness, corpus round trips, validation, and hostile-input tests
 cargo test
 
 # Allocation instrumentation runs separately so it cannot skew timings
