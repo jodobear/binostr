@@ -4,6 +4,9 @@ import copy
 import contextlib
 import io
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +17,23 @@ import transport_sample as sampler
 
 
 class Accounting(unittest.TestCase):
+    def test_external_criterion_record_exits_success_after_persisting_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            report = {'schema_version': 2, 'event_count': 1, 'seed': 7,
+                      'corpus_id_sha256': 'fixture', 'criterion': {}, 'units': 'ns',
+                      'metadata': {'git_commit': 'fixture', 'git_dirty': False,
+                                   'rustc': 'fixture', 'host': 'fixture'}, 'measurements': []}
+            for name in ('validated-ingest.json', 'selective-access.json'):
+                bench.save(root / name, report)
+            script = Path(__file__).resolve().with_name('record_criterion_run.py')
+            result = subprocess.run([sys.executable, str(script), 'record', 'external-control', 'run-1'],
+                                    env=dict(os.environ, BINOSTR_RESULTS_DIR=directory),
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            saved = json.loads((root / 'criterion-runs/external-control--run-1.json').read_text())
+            self.assertEqual(saved['label'], 'run-1')
+
     def test_partial_network_export_keeps_missing_declared_cells_visible(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
