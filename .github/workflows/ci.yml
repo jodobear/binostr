@@ -29,8 +29,14 @@ jobs:
       - run: git diff --exit-code -- vectors/interop-v1.json vectors/transport-v1.json
       - name: Release real-WebSocket smoke
         run: cargo run --release --locked --example transport_bench -- local 16
+      - name: Reproduce synthetic corpus and validity audit
+        run: |
+          cargo run --release --locked --example transport_bench -- corpus "$RUNNER_TEMP/synthetic.pb.gz" 50000
+          cmp data/sample.pb.gz "$RUNNER_TEMP/synthetic.pb.gz"
+          cargo run --release --locked --example audit_corpus
+          git diff --exit-code -- results/corpus-audit.json
       - name: Regenerate tracked Criterion repeatability summary
-        run: python3 scripts/record_criterion_run.py aggregate m4max-2026-08-21
+        run: python3 scripts/record_criterion_run.py aggregate synthetic-linux-2026-12-19
       - run: git diff --exit-code -- results/criterion-repeatability.json results/criterion-repeatability.md
 
   python-interop:

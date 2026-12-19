@@ -8,7 +8,7 @@ The project is standards-first. A custom wire format is a useful performance ref
 
 Current corpus uses 50,000 deterministic signed synthetic events from shared transport fixtures. [Provenance, redistribution and privacy review](data/README.md), [content manifest](data/corpus-manifest.json). Synthetic frequencies represent controlled inputs, not measured Nostr prevalence.
 
-[Transport results](results/transport/README.md) retain actual WebSocket/FIPS measurements, failures and resource limits. Historical codec snapshots and Criterion series remain separate from this corpus replacement. Fresh allocation/snapshot and three-run Criterion refresh are in progress; old rankings do not transfer to the new sample.
+[Transport results](results/transport/README.md) retain actual WebSocket/FIPS measurements, failures and resource limits. Fresh [allocation/snapshot](results/latest.md) and [three-run Criterion results](results/criterion-repeatability.md) use clean `ee3f3c6`, 1,000 sampled synthetic events and recorded host conditions. Historical real-corpus results remain separate and privately preserved. Full-validation cross-run ranges span 12.6% to 582.1%; all three runs remain included. This shared-host campaign supports no close speed ordering.
 
 Choose a codec using validated useful events per second, bounded memory, compression and interoperability in the intended workload. Existing codec representations remain unchanged. [SDK measurement boundaries](docs/sdk-design.md).
 

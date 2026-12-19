@@ -32,3 +32,9 @@ python3 scripts/verify_transport_publication.py \
 ```
 
 Earlier 8–16 h estimate assumed collector changes and replacement timing/allocation campaigns. Investigation found existing failure/exclusion behavior correct. Closure therefore uses original complete schedules plus evidence verification, with no measurement changes or replacement runs. Earlier per-campaign completeness flags remain historical; final checkpoint/audit records scoped publication decision.
+
+## Contributor follow-up
+
+Current corpus replaced with documented signed synthetic fixtures under maintainer authorization. Independent durable-archive restoration verified all 40,839 original evidence files. Hosted Rust/Python CI passed on `a6ea250` and `ee3f3c6`. Fresh allocation/snapshot and all three Criterion repetitions completed from clean `ee3f3c6`; sample fingerprint and source match across runs. All required commands executed. Shared-host limits remain explicit, with no hardware-isolation or causal performance claim.
+
+Run 1 recorder saved valid data then failed console path formatting outside repository. Error retained; only unrun repetitions resumed. Fix and actual external-output CLI regression prove exit status now matches successful persistence. No timing data changed. [Contributor evidence](contributor-evidence.json), [host observations](host-observations.json), [current Criterion report](../criterion-repeatability.md). First failed idle prerequisites and sandbox-denied socket tests remain archived.
