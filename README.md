@@ -6,6 +6,18 @@ Reproducible codec and transport benchmarks for [Nostr NIP-01 events](https://gi
 
 Binary can help bandwidth-constrained synchronization. Production-relay benefit remains unproven.
 
+## Origin and research question
+
+Fork of [andotherstuff/binostr](https://github.com/andotherstuff/binostr), by Jeff Gardner with contributions from Danny Morabito. Starting point: [`ea6545c`](https://github.com/andotherstuff/binostr/commit/ea6545cbff118450ebe6e727d72477305c545229).
+
+| Existing work | This fork's contribution |
+|---|---|
+| Codec implementations, shared positional event model, fixtures, NIP-01 validation and independent interoperability checks | Reused these foundations for one benchmark-only Rust relay/client across codecs |
+| Serialization size/speed, batch/compressed-stream measurements and repeated Criterion confidence intervals | Added real WebSockets, verified permessage-deflate/context takeover, full protocol workloads and missing-event transfers |
+| Codec-level performance evidence | Added actual FIPS paths, stock strfry reference, per-hop/resource accounting, reproducible synthetic corpus and retained network failures |
+
+Research question: do binary codecs' size/parsing advantages survive WebSocket framing, compression, signed-event validation and multi-hop transport? This extends upstream's codec study into a controlled transport experiment. Production-relay deployment remains a separate question.
+
 ## Results
 
 ### Transport efficiency
@@ -42,7 +54,7 @@ GitHub does not render interactive HTML inline. Download an HTML file and open l
 - Real FIPS paths verified; netem simulates impairments. Virtual-link/TCP bytes do not establish physical-wire costs or production deployment gains.
 - Overload/lag, three slow-FIPS timeouts, unavailable captures and unsupported stock takeover remain visible. [Publication assessment](results/transport/publication-assessment.md).
 - Current corpus: 50,000 deterministic signed synthetic events. [Provenance and privacy review](data/README.md), [manifest](data/corpus-manifest.json). Historical real-corpus rights remain undocumented in Git history; replacement did not erase history.
-- Raw evidence stays in private archives; Git retains compact results and hashes. Back up archives with the study.
+- Raw evidence stays in ignored `.local-artifacts/transport-publication/`; Git retains compact results and hashes. Back up the entire private directory to independent storage. [Contents, verification and restore](docs/evidence-backup.md).
 
 ## Reproduce
 
