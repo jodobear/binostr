@@ -1,32 +1,21 @@
-# Benchmark corpus governance
+# Synthetic benchmark corpus
 
-This directory contains a tracked sample of real Nostr events. It is useful for exercising realistic content, tag, and kind distributions, but it is **not yet suitable evidence for claims about the Nostr network as a whole**.
+Current corpus generated locally from existing signed mixed transport fixtures. No relay collection or real-user events. This replaces undocumented historical data with maintainer authorization; original bytes remain in ignored private archive `.local-artifacts/transport-publication/legacy-corpus` and pre-change source bundle. Published Git history still contains historical data; no history rewrite performed.
 
-## Verified facts
+## Provenance and reproduction
 
-- `sample.pb.gz` contains 50,000 length-delimited Protobuf events.
-- All 50,000 event IDs are unique.
-- All event IDs recompute correctly and all BIP-340 signatures verify.
-- The compressed file is 58,204,090 bytes with SHA-256 `6782937ad398d79f9154851d4de95a6c3bd9bed570a301b5019df8606cd18292`.
-- The complete machine-readable audit, including kind distribution and extrema, is in [`../results/corpus-audit.json`](../results/corpus-audit.json).
+- Generator: `examples/transport_bench.rs corpus`, shared `examples/transport/workload.rs`, `dataset.rs`, `encrypted.rs`.
+- Source: project-authored synthetic templates and deterministic public test keys. No source relays, queries or collection interval apply.
+- Seed: `4776434982410539521`. Fixture epoch: `1700000000`, not collection time. Count: 50,000. Kind mix declared by shared `mixed` case; no measured-prevalence claim.
+- Encryption/signatures: established pinned libraries; fixture generation and decrypt checks outside timing. Keys are public test inputs.
+- Transformation: validate each signed event; existing string-field Protobuf; varint record lengths; gzip with zero mtime. No real events, redactions or filtering.
+- Redistribution: synthetic corpus under repository MIT license. Historical corpus rights remain unknown; its bytes are excluded from current data tree.
+- Privacy review: only generated text, test identities and ciphertext from known test keys; no personal accounts, scraped messages or network collection. Ciphertext is not evidence of private-user data.
+- Limits: transport/codec correctness and controlled performance only. No representation of Nostr population, production workloads or rare/unknown-kind frequency.
 
-These checks establish integrity of the currently tracked bytes. They do not establish provenance, representativeness, consent, or redistribution rights.
+```sh
+cargo run --release --locked --example transport_bench -- corpus data/sample.pb.gz 50000
+cargo run --release --locked --example audit_corpus
+```
 
-## Missing provenance
-
-Repository history describes the sample as eight days of real traffic, but does not identify the relay or source, query/filter, collection dates, collector version, transformations, sampling policy, license or redistribution basis, or privacy review. Those facts are therefore unknown. The derived JSONL files in this directory do not repair that gap.
-
-Do not cite results from this corpus as a formal network-wide study. The repository's code is MIT-licensed; that code license does not grant rights in the event corpus.
-
-## Requirements for replacement or formal publication
-
-A replacement corpus must include:
-
-1. source relays or dataset and exact collection interval;
-2. capture query, sampling procedure, collector version, and reproducible transformation commands;
-3. content hash and a cryptographic validity audit;
-4. license or other redistribution basis and a privacy/ethics review;
-5. documented redactions or exclusions; and
-6. an explicit statement of what population the sample can and cannot represent.
-
-Removing the current files from a future revision would not remove them from Git history. Any decision to rewrite published history, replace the corpus, or continue redistributing it requires an explicit maintainer decision after the missing provenance is investigated.
+`corpus-manifest.json` records content hashes and generator inputs. Repeated generation must produce identical compressed bytes. Historical result series remain separate; different corpus fingerprints cannot be pooled.

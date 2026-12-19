@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import platform
 import subprocess
 from dataclasses import dataclass
@@ -12,10 +13,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CRITERION = ROOT / "target" / "criterion"
-RESULTS = ROOT / "results"
-EVENT_COUNT = 1_000
-SEED = 4_776_434_982_410_539_521
-FINGERPRINT = "a05ceb17de26aca15c5b284652a6e55188b0c5a135fb89839459d9d93ae492f5"
+RESULTS = Path(os.environ.get("BINOSTR_RESULTS_DIR", ROOT / "results"))
+SNAPSHOT = json.loads((RESULTS / "latest.json").read_text())["metadata"]
+EVENT_COUNT = SNAPSHOT["event_count"]
+SEED = SNAPSHOT["seed"]
+FINGERPRINT = SNAPSHOT["corpus_id_sha256"]
 COMMAND_PREFIX = "BINOSTR_PUBLICATION_BENCH=1 cargo bench"
 
 
@@ -87,7 +89,7 @@ def metadata(group: str) -> dict:
         "rustc": command("rustc", "-V"),
         "host": host,
         "run_count": 1,
-        "power_and_thermal_state": "not recorded",
+        "power_and_thermal_state": os.environ.get("BINOSTR_HOST_CONDITIONS", "not recorded"),
     }
 
 
@@ -161,7 +163,7 @@ def export_validated() -> None:
         f"were exported `{run_metadata['exported_utc']}` from commit `{run_metadata['git_commit']}` "
         f"with a {'dirty' if run_metadata['git_dirty'] else 'clean'} worktree, using "
         f"`{run_metadata['rustc']}` on `{run_metadata['host']}`. This is one publication-profile "
-        "run; power and thermal state were not recorded.",
+        f"run; power/thermal record: {run_metadata['power_and_thermal_state']}.",
         "",
         f"Command: `{command_line}`. The publication profile uses 100 samples, a five-second "
         "warm-up, a ten-second target measurement, and 95% confidence intervals. Each interval "
@@ -214,7 +216,7 @@ def export_selective() -> None:
         f"were exported `{run_metadata['exported_utc']}` from commit `{run_metadata['git_commit']}` "
         f"with a {'dirty' if run_metadata['git_dirty'] else 'clean'} worktree, using "
         f"`{run_metadata['rustc']}` on `{run_metadata['host']}`. This is one publication-profile "
-        "run; power and thermal state were not recorded.",
+        f"run; power/thermal record: {run_metadata['power_and_thermal_state']}.",
         "",
         f"Command: `{command_line}`. The publication profile uses 100 samples, a five-second "
         "warm-up, a ten-second target measurement, and 95% confidence intervals. Times below are "

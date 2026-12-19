@@ -6,12 +6,13 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
+RESULTS = Path(os.environ.get("BINOSTR_RESULTS_DIR", ROOT / "results"))
 RUNS = RESULTS / "criterion-runs"
 LABEL_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]*$")
 

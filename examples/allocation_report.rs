@@ -108,11 +108,14 @@ fn main() {
         corpus_id_sha256: fingerprint,
         formats,
     };
-    fs::create_dir_all("results").unwrap();
+    let results = std::path::PathBuf::from(
+        std::env::var("BINOSTR_RESULTS_DIR").unwrap_or_else(|_| "results".into()),
+    );
+    fs::create_dir_all(&results).unwrap();
     fs::write(
-        "results/allocations.json",
+        results.join("allocations.json"),
         serde_json::to_vec_pretty(&report).unwrap(),
     )
     .unwrap();
-    println!("Wrote results/allocations.json");
+    println!("Wrote {}", results.join("allocations.json").display());
 }

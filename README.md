@@ -4,26 +4,13 @@ Binostr is a reproducible benchmark, robustness suite, and interoperability test
 
 The project is standards-first. A custom wire format is a useful performance reference, but not the default choice unless its end-to-end benefit survives validation, framing, allocation, interoperability, evolution, and maintenance costs.
 
-## What the current data says
+## Evidence and scope
 
-The latest release-mode snapshot uses 1,000 seeded real events and compares 15 enabled profiles. Complete data, host metadata, allocations, tail latency, batching, and compression are in [results/latest.json](results/latest.json); the readable table is [results/latest.md](results/latest.md). Three independent publication-profile Criterion runs and their cross-run ranges are in [results/criterion-repeatability.md](results/criterion-repeatability.md).
+Current corpus uses 50,000 deterministic signed synthetic events from shared transport fixtures. [Provenance, redistribution and privacy review](data/README.md), [content manifest](data/corpus-manifest.json). Synthetic frequencies represent controlled inputs, not measured Nostr prevalence.
 
-- Packed CBOR and MessagePack are effectively identical in raw size: about 1,686 bytes/event, or 64.4% of JSON on this sample.
-- Across three independent publication-profile runs, median owned decode was 4.660 µs/event for MessagePack, 4.937 for Thrift Compact, 5.226 for FlexBuffers, 5.863 for packed CBOR, 6.020 for Protobuf, 6.137 for FlatBuffers, 6.671 for Avro, and 10.444 for BSON. The largest owned-decode range among all 15 profiles was 1.16%. CBOR, MessagePack, and FlexBuffers share one typed positional model, so their comparison does not confound the codecs with different Rust representations.
-- Full validation changes the decision picture. Three-run medians were 28.548 µs/event for MessagePack, 28.748 for Thrift Compact, 29.077 for FlexBuffers, and 29.817 for packed CBOR after bounded decode, structural checks, NIP-01 ID recomputation, and BIP-340 verification; BEVE’s emerging reference was 29.676 and the custom DannyPack reference 25.661 µs. The largest full-validation range among all profiles was 1.51%. Cryptography and canonicalization materially narrow the raw-decode spread. See [results/criterion-repeatability.md](results/criterion-repeatability.md); the latest per-run confidence intervals are in [results/validated-ingest.md](results/validated-ingest.md).
-- Equally length-framed zstd streams for packed CBOR, MessagePack, Avro, Thrift Compact, BEVE, bincode, postcard, Protobuf, DannyPack, and Notepack are within about 1% of one another. Raw wire size does not predict compressed-stream cost particularly well.
-- Borrowed selective reads are a different workload. Three-run medians on the same corpus were 11.4 ns/event for checked Notepack kind+pubkey reads, 16.7 for preverified FlatBuffers, 18.2 for checked FlexBuffers, and 137.2 for checked Cap’n Proto, versus microseconds for full object materialization. These paths have different safety contracts; see [results/criterion-repeatability.md](results/criterion-repeatability.md) for cross-run ranges and [results/selective-access.md](results/selective-access.md) for the latest confidence intervals.
-- Ten Rust-generated interoperable standard/envelope vectors are decoded successfully by independent Python libraries. This covers JSON, CBOR, MessagePack, FlexBuffers, Protobuf, FlatBuffers, Avro, BSON, Thrift Compact, and Cap’n Proto packed. BEVE is measured only as an emerging reference and is excluded from this claim.
+[Transport results](results/transport/README.md) retain actual WebSocket/FIPS measurements, failures and resource limits. Historical codec snapshots and Criterion series remain separate from this corpus replacement. Fresh allocation/snapshot and three-run Criterion refresh are in progress; old rankings do not transfer to the new sample.
 
-These are measurements of the implementations and profiles in this repository, not intrinsic format ceilings. The current tracked results were produced from a dirty development tree and say so in their metadata; regenerate them from the final clean revision before citing them as a release artifact.
-
-## Recommendation
-
-Start protocol design with the deterministic packed **CBOR** profile because it combines IETF governance, broad implementation availability, competitive size, and a simple standard data model. Keep **MessagePack** as the closest alternative: it has very broad practical support and this Rust implementation currently decodes about 21% faster at essentially the same size. Both now use the same typed positional model and allocation count; CBOR allocates modestly more bytes while decoding this corpus.
-
-Choose between them using the actual SDK language matrix—especially Swift, Kotlin, JavaScript/TypeScript, Rust, and the server languages—not the Rust row alone. Protocol Buffers remains attractive when generated schemas and explicit evolution discipline are desired. FlatBuffers and Cap’n Proto deserve special consideration only if the SDK exposes verified borrowed views and the real workload repeatedly filters already-validated buffers.
-
-The SDK should optimize **validated useful events per second under bounded memory**, not raw deserialization in isolation. Keep framing, codec, semantic validation, policy, and ownership as separate layers so a wire-format choice does not infect the entire event model. See [docs/sdk-design.md](docs/sdk-design.md).
+Choose a codec using validated useful events per second, bounded memory, compression and interoperability in the intended workload. Existing codec representations remain unchanged. [SDK measurement boundaries](docs/sdk-design.md).
 
 ## Real-WebSocket transport experiment
 
@@ -109,7 +96,7 @@ The deterministic fixture is [vectors/interop-v1.json](vectors/interop-v1.json).
 - allocation requests and latency percentiles are first-class outputs; and
 - decoder truncation and hostile-input tests run across every registered format.
 
-The tracked corpus contains 50,000 unique events; all 50,000 IDs and BIP-340 signatures verify. Its content hash, complete kind distribution, and extrema are in [results/corpus-audit.json](results/corpus-audit.json). Repository history describes it as an eight-day real-traffic sample, but its relay/source, collection query and dates, redistribution terms, and transformations were never recorded. Its provenance and network representativeness are therefore unknown. Recover that metadata or replace it with a clearly licensed, reproducible corpus before treating this repository as a formal public study. See [data/README.md](data/README.md) for the data-governance record and replacement requirements.
+The current synthetic corpus has explicit generation inputs and no collected user data. Historical real-corpus results remain historical. Original bytes are privately preserved; published Git history still contains them. Replacement does not establish missing historical redistribution rights or erase history. See [data/README.md](data/README.md).
 
 ## Repository map
 
@@ -131,6 +118,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). At minimum, run `cargo fmt --all -- --ch
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The code license does not establish provenance or redistribution rights for the tracked corpus; that is the outstanding data-governance issue described above.
+MIT. See [LICENSE](LICENSE). The current synthetic corpus uses the same license. Historical real-event corpus rights remain unknown; its bytes are excluded from current data tree.
 
 Transport benchmark, repeated campaigns and retained evidence: [results/transport](results/transport/README.md).

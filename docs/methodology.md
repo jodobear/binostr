@@ -10,7 +10,9 @@ The primary decision metric is **fully validated events per second under bounded
 
 ## Corpus and sampling
 
-The tracked `data/sample.pb.gz` contains 50,000 length-delimited Protobuf events. All are unique by ID, and all 50,000 NIP-01 IDs and BIP-340 signatures verify; `results/corpus-audit.json` records the compressed-file SHA-256, complete kind distribution, and maximum content/tag dimensions. The repository history describes it as an eight-day sample of real Nostr traffic, but does not record the source relay, capture query, collection dates, license, consent process, or transformations before it was committed. Treat its provenance and representativeness as unknown until that metadata can be recovered. Do not use it to make claims about the entire Nostr network.
+Current `data/sample.pb.gz` contains 50,000 deterministic signed synthetic events. Shared mixed transport fixtures supply kinds, authors, generated contents and encrypted examples. Protobuf record framing and gzip mtime zero make generation reproducible; `data/corpus-manifest.json` records source hashes, seed, epoch and content hash. `results/corpus-audit.json` records validity and distribution. [Corpus provenance and privacy review](../data/README.md).
+
+Historical real-corpus reports use a different fingerprint and must remain separate. Prior provenance/redistribution uncertainty is unresolved for historical bytes; those bytes are excluded from current data tree, privately preserved, and still present in published Git history. Synthetic data establishes no network-wide prevalence or production representativeness.
 
 Publication reports:
 

@@ -35,6 +35,32 @@ static ALLOCATOR: &stats_alloc::StatsAlloc<std::alloc::System> = &stats_alloc::I
 async fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().collect();
     let role = args.get(1).map(String::as_str).unwrap_or("local");
+    if role == "corpus" {
+        use std::io::Write;
+        let path = args.get(2).ok_or("missing corpus output path")?;
+        let count = args.get(3).ok_or("missing corpus count")?.parse()?;
+        let case = workload::Case::new("mixed", count)?;
+        let file = std::fs::File::create(path)?;
+        let mut writer = flate2::GzBuilder::new()
+            .mtime(0)
+            .write(file, flate2::Compression::default());
+        for event in &case.events {
+            binostr::validation::validate(event, &Default::default())?;
+            let bytes = binostr::proto::string::serialize(event);
+            let mut length = Vec::new();
+            prost::encoding::encode_varint(bytes.len() as u64, &mut length);
+            writer.write_all(&length)?;
+            writer.write_all(&bytes)?;
+        }
+        writer.finish()?;
+        println!(
+            "{}",
+            serde_json::json!({"events": count, "seed": dataset::SEED,
+            "epoch": dataset::EPOCH, "id_sha256": dataset::fingerprint(&case.events),
+            "generator": "shared signed mixed transport fixtures", "source": "synthetic"})
+        );
+        return Ok(());
+    }
     if role == "path_probe" {
         use binostr::{
             protocol::{Filter, Message},

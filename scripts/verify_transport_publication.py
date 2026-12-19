@@ -31,15 +31,21 @@ def network_key(row):
     return row.get('hops', row.get('direct_links')), row['codec'], row['compression'], row['repetition'], row['scenario']
 
 
-def verify(root, checks):
+def verify(root, checks, raw_root=None):
     checkpoint = read(root / 'checkpoint.json')
+    original_root = Path(checkpoint['reports'][0]['source']).parent
+
+    def retained(path):
+        path = Path(path)
+        return Path(raw_root) / path.relative_to(original_root) if raw_root else path
+
     reports = {}
     verified_files = 0
     for entry in checkpoint['reports']:
         exported = root / entry['report']
         evidence = read(exported / 'evidence.json')
-        source = Path(evidence['retained_source'])
-        require(str(source) == entry['source'], 'retained source differs')
+        require(evidence['retained_source'] == entry['source'], 'retained source differs')
+        source = retained(evidence['retained_source'])
         for item in evidence['files']:
             verify_file(source / item['path'], item)
             if '/' not in item['path'] and (exported / item['path']).is_file():
@@ -86,17 +92,17 @@ def verify(root, checks):
                     failures.append({'campaign': name, 'cell': list(network_key(row)),
                                      'outcome': row['outcome'], 'error': row.get('error')})
     join = read(root / 'publication-join.json')
-    verify_file(Path(join['raw']['path']), join['raw'])
+    verify_file(retained(join['raw']['path']), join['raw'])
     require(join['outcomes'] == {'success': 905, 'unavailable': 4}, 'join outcome changed')
     local = read(checks)
     require(len(local) == 9 and all(r['exit_code'] == 0 for r in local), 'local verification incomplete')
     for check in local:
-        path = Path(check['log'])
+        path = retained(check['log'])
         with path.open('rb') as stream:
             check['log_sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
     control = read(root / 'capture-control/evidence.json')
     for item in control['files']:
-        verify_file(Path(control['retained_source']) / item['path'], item)
+        verify_file(retained(control['retained_source']) / item['path'], item)
         verified_files += 1
     return {'schema_version': 1, 'publication_complete': True,
             'all_cells_successful': False,
@@ -119,8 +125,9 @@ def main():
     parser.add_argument('--results', type=Path, default=Path('results/transport'))
     parser.add_argument('--checks', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--raw-root', type=Path, help='relocated or extracted retained-evidence directory')
     args = parser.parse_args()
-    result = verify(args.results, args.checks)
+    result = verify(args.results, args.checks, args.raw_root)
     with Path(__file__).open('rb') as stream:
         result['verifier_sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
