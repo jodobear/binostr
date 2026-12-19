@@ -1,5 +1,7 @@
 # Benchmark methodology
 
+Real-WebSocket transport uses [transport profile](transport-profile.md) and [acceptance plan](transport-benchmark-plan.md). Existing codec tables retain original scope. Transport reports use actual negotiated compression, signed validation, final-store oracles and separate timing/allocation processes. Docker/netem results measured in emulated networks; unavailable metrics stay null. No production deployment inference.
+
 ## Question and unit of comparison
 
 Binostr compares complete, semantically equivalent Nostr events. Every codec must preserve all seven NIP-01 fields and arbitrary tag strings. NIP-01 JSON is the compatibility baseline; binary encodings are transport or storage representations and do not replace the canonical JSON used to compute an event ID.
@@ -8,7 +10,9 @@ The primary decision metric is **fully validated events per second under bounded
 
 ## Corpus and sampling
 
-The tracked `data/sample.pb.gz` contains 50,000 length-delimited Protobuf events. All are unique by ID, and all 50,000 NIP-01 IDs and BIP-340 signatures verify; `results/corpus-audit.json` records the compressed-file SHA-256, complete kind distribution, and maximum content/tag dimensions. The repository history describes it as an eight-day sample of real Nostr traffic, but does not record the source relay, capture query, collection dates, license, consent process, or transformations before it was committed. Treat its provenance and representativeness as unknown until that metadata can be recovered. Do not use it to make claims about the entire Nostr network.
+Current `data/sample.pb.gz` contains 50,000 deterministic signed synthetic events. Shared mixed transport fixtures supply kinds, authors, generated contents and encrypted examples. Protobuf record framing and gzip mtime zero make generation reproducible; `data/corpus-manifest.json` records source hashes, seed, epoch and content hash. `results/corpus-audit.json` records validity and distribution. [Corpus provenance and privacy review](../data/README.md).
+
+Historical real-corpus reports use a different fingerprint and must remain separate. Prior provenance/redistribution uncertainty is unresolved for historical bytes; those bytes are excluded from current data tree, privately preserved, and still present in published Git history. Synthetic data establishes no network-wide prevalence or production representativeness.
 
 Publication reports:
 
@@ -77,6 +81,6 @@ python3 scripts/record_criterion_run.py record my-host-YYYYMMDD run-1
 
 Repeat both Criterion commands and the export before recording `run-2` and `run-3` under the same new campaign label. The Python interoperability check additionally requires `protoc` and `flatc` on `PATH`. The multi-metric snapshot is written to `results/latest.{json,md}`. The Criterion exporter reads `target/criterion/*/*/new/estimates.json` and writes `results/validated-ingest.{json,md}` and `results/selective-access.{json,md}`. The run recorder preserves those confidence intervals and writes `results/criterion-repeatability.{json,md}`; the JSON artifacts are authoritative.
 
-For a publication campaign, use an idle, powered machine; record power mode and thermal conditions externally; run Criterion at least three times; retain `target/criterion`; and do not compare absolute times across different hosts. The tracked campaign has three independent runs, but power and thermal state were not recorded, so it remains reproducible local evidence rather than a controlled hardware-lab result.
+For a publication campaign, use an idle, powered machine; record power mode and thermal conditions externally; run Criterion at least three times; retain `target/criterion`; and do not compare absolute times across different hosts. The current synthetic campaign has three independent runs from a clean revision, an observed powered quiet-start baseline, and continuous power/thermal/load observations. Shared hardware has no exclusive scheduling or fixed-frequency guarantee; observed thermal readings reached 100 C and cross-run dispersion is large. Retain all runs and make no causal speed ranking. Historical real-corpus campaigns lacked those observations and remain separate.
 
 Set `BINOSTR_PUBLICATION_BENCH=1` for the repository's publication profile: 100 samples, a ten-second target measurement, a five-second warm-up, 95% confidence, and a 1% noise threshold. The environment variable takes precedence if the fast profile is also set.

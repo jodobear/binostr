@@ -62,6 +62,18 @@ fn main() {
         max_values = max_values.max(event.tags.iter().map(Vec::len).max().unwrap_or(0));
     }
     let (compressed_bytes, compressed_sha256) = file_digest(PATH);
+    let manifest: serde_json::Value = fs::read("data/corpus-manifest.json")
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default();
+    let provenance_status = if manifest["compressed_sha256"].as_str()
+        == Some(compressed_sha256.as_str())
+        && manifest["source"].as_str() == Some("synthetic")
+    {
+        "synthetic: shared signed mixed fixtures; manifest hash verified; see data/README.md"
+    } else {
+        "unknown: no matching synthetic corpus manifest"
+    };
     let audit = CorpusAudit {
         schema_version: 1,
         corpus_path: PATH,
@@ -76,7 +88,7 @@ fn main() {
         maximum_tags: max_tags,
         maximum_values_in_one_tag: max_values,
         kinds,
-        provenance_status: "unknown: source relay, query, collection dates, transformations, and redistribution basis are not recorded",
+        provenance_status,
     };
     fs::create_dir_all("results").unwrap();
     fs::write(

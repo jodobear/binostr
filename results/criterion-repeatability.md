@@ -2,40 +2,40 @@
 
 This report compares 3 independent publication-profile Criterion runs on 1,000 events. Values are point estimates from each run; the per-run JSON files retain each Criterion confidence interval.
 
-Campaign: `m4max-2026-08-21`. Commit: `0251b60ab9aea1d804a45b5f14ec62a46ff651b3` (dirty worktree). Toolchain: `rustc 1.96.1 (31fca3adb 2026-06-26) (Homebrew)`. Host: `Darwin 25.6.0 arm64; Apple M4 Max`.
+Campaign: `synthetic-linux-2026-12-19`. Commit: `ee3f3c65392f20e090bd4e67915f17124fd99d28` (clean worktree). Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`. Host: `Linux 6.12.107+deb13-amd64 x86_64`.
 
-Seed: `4776434982410539521`. Event-ID fingerprint: `a05ceb17de26aca15c5b284652a6e55188b0c5a135fb89839459d9d93ae492f5`. Run labels: `run-1`, `run-2`, `run-3`.
+Seed: `4776434982410539521`. Event-ID fingerprint: `37cc09c6440e2d47a8c0f9010f86f7aa9c14336a055b640d15e34d34f5ec51c8`. Run labels: `run-1`, `run-2`, `run-3`.
 
 ## Owned decode and validated ingest
 
 | Format | Owned decode runs (µs/event) | Median | Range | Fully validated runs (µs/event) | Median | Range |
 |---|---:|---:|---:|---:|---:|---:|
-| json | 4.236, 4.196, 4.215 | 4.215 | 0.94% | 28.038, 28.055, 28.110 | 28.055 | 0.26% |
-| cbor_packed | 5.844, 5.912, 5.863 | 5.863 | 1.16% | 29.827, 29.817, 29.779 | 29.817 | 0.16% |
-| msgpack | 4.645, 4.682, 4.660 | 4.660 | 0.79% | 28.629, 28.548, 28.456 | 28.548 | 0.60% |
-| flatbuffers | 6.137, 6.166, 6.127 | 6.137 | 0.64% | 30.073, 29.979, 30.187 | 30.073 | 0.69% |
-| flexbuffers | 5.226, 5.229, 5.223 | 5.226 | 0.11% | 29.077, 29.032, 29.199 | 29.077 | 0.57% |
-| avro | 6.671, 6.692, 6.661 | 6.671 | 0.47% | 30.504, 30.964, 30.550 | 30.550 | 1.51% |
-| bson | 10.473, 10.415, 10.444 | 10.444 | 0.56% | 34.417, 34.508, 34.561 | 34.508 | 0.42% |
-| thrift_compact | 4.937, 4.942, 4.936 | 4.937 | 0.14% | 28.697, 28.779, 28.748 | 28.748 | 0.28% |
-| beve | 5.869, 5.858, 5.822 | 5.858 | 0.80% | 29.602, 29.676, 29.705 | 29.676 | 0.35% |
-| bincode | 4.546, 4.528, 4.544 | 4.544 | 0.39% | 28.276, 28.294, 28.331 | 28.294 | 0.19% |
-| postcard | 4.494, 4.492, 4.478 | 4.492 | 0.36% | 28.380, 28.190, 28.328 | 28.328 | 0.67% |
-| proto_binary | 6.020, 6.042, 5.982 | 6.020 | 0.99% | 29.632, 29.614, 29.798 | 29.632 | 0.62% |
-| capnp_packed | 3.777, 3.738, 3.740 | 3.740 | 1.04% | 27.429, 27.358, 27.588 | 27.429 | 0.84% |
-| dannypack | 2.059, 2.057, 2.072 | 2.059 | 0.75% | 25.643, 25.661, 25.762 | 25.661 | 0.46% |
-| notepack | 3.762, 3.754, 3.755 | 3.755 | 0.21% | 27.471, 27.531, 27.584 | 27.531 | 0.41% |
+| json | 2.325, 2.677, 5.709 | 2.677 | 126.46% | 39.475, 43.902, 38.912 | 39.475 | 12.64% |
+| cbor_packed | 0.985, 1.275, 1.540 | 1.275 | 43.53% | 36.073, 75.308, 34.956 | 36.073 | 111.86% |
+| msgpack | 0.524, 0.771, 0.855 | 0.771 | 42.92% | 35.539, 182.588, 34.789 | 35.539 | 415.88% |
+| flatbuffers | 0.727, 1.040, 1.005 | 1.005 | 31.14% | 35.296, 134.890, 36.268 | 36.268 | 274.61% |
+| flexbuffers | 0.737, 1.043, 0.962 | 0.962 | 31.79% | 40.570, 247.344, 35.053 | 40.570 | 523.27% |
+| avro | 1.016, 3.301, 1.480 | 1.480 | 154.37% | 47.222, 209.348, 36.104 | 47.222 | 366.87% |
+| bson | 2.120, 5.691, 2.158 | 2.158 | 165.44% | 43.785, 250.441, 44.947 | 44.947 | 459.77% |
+| thrift_compact | 0.600, 1.941, 0.571 | 0.600 | 228.31% | 45.196, 130.595, 38.525 | 45.196 | 203.71% |
+| beve | 0.694, 1.665, 0.698 | 0.698 | 139.09% | 41.904, 54.534, 40.006 | 41.904 | 34.67% |
+| bincode | 0.457, 1.609, 0.535 | 0.535 | 215.52% | 34.989, 247.222, 39.041 | 39.041 | 543.62% |
+| postcard | 0.481, 1.702, 0.468 | 0.481 | 256.54% | 41.396, 255.092, 37.656 | 41.396 | 525.25% |
+| proto_binary | 0.647, 1.969, 0.735 | 0.735 | 179.80% | 38.085, 241.404, 67.281 | 67.281 | 302.19% |
+| capnp_packed | 0.534, 1.876, 0.731 | 0.731 | 183.59% | 37.859, 265.562, 39.116 | 39.116 | 582.13% |
+| dannypack | 0.239, 0.741, 0.237 | 0.239 | 210.29% | 38.513, 202.701, 40.686 | 40.686 | 403.55% |
+| notepack | 0.330, 1.400, 0.332 | 0.332 | 322.37% | 38.503, 198.667, 35.447 | 38.503 | 423.92% |
 
 ## Selective paths
 
 | Path | Safety contract | Runs (ns/event) | Median | Range |
 |---|---|---:|---:|---:|
-| Notepack checked selective kind + pubkey | selected-field parser checks | 11.4, 11.5, 11.3 | 11.4 | 2.31% |
-| FlatBuffers selective, exact buffer preverified | exact immutable buffer verified earlier | 17.0, 16.7, 16.7 | 16.7 | 1.72% |
-| FlexBuffers checked selective kind + pubkey | root, vector, bounds, and selected types checked; skipped subtrees not fully verified | 18.2, 18.3, 18.2 | 18.2 | 0.56% |
-| Cap’n Proto selective checked | message reader and selected fields checked | 137.2, 137.6, 137.2 | 137.2 | 0.28% |
-| BEVE selective, exact buffer preverified | exact immutable buffer verified earlier; selected paths checked | 202.7, 200.5, 198.9 | 200.5 | 1.89% |
-| BEVE selective, verify each read | whole value verified before selected paths | 891.3, 893.1, 884.2 | 891.3 | 1.00% |
-| FlatBuffers selective, verify each read | whole buffer verified before selected fields | 2156.9, 2153.0, 2157.4 | 2156.9 | 0.20% |
+| Notepack checked selective kind + pubkey | selected-field parser checks | 10.7, 15.6, 11.9 | 11.9 | 40.71% |
+| FlatBuffers selective, exact buffer preverified | exact immutable buffer verified earlier | 9.4, 19.2, 9.1 | 9.4 | 108.04% |
+| FlexBuffers checked selective kind + pubkey | root, vector, bounds, and selected types checked; skipped subtrees not fully verified | 39.2, 182.9, 39.2 | 39.2 | 366.51% |
+| Cap’n Proto selective checked | message reader and selected fields checked | 152.8, 879.0, 163.1 | 163.1 | 445.31% |
+| BEVE selective, exact buffer preverified | exact immutable buffer verified earlier; selected paths checked | 199.2, 349.1, 201.4 | 201.4 | 74.43% |
+| BEVE selective, verify each read | whole value verified before selected paths | 415.2, 1787.1, 428.6 | 428.6 | 320.10% |
+| FlatBuffers selective, verify each read | whole buffer verified before selected fields | 427.0, 1591.5, 397.3 | 427.0 | 279.69% |
 
 A small cross-run range supports repeatability on this host, but it does not make close rankings portable across machines or runtimes. Compare safety contracts and full validation cost before interpreting raw codec ordering.

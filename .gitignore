@@ -4,3 +4,4 @@ data/sample.jsonl
 .venv*
 *.pyc
 __pycache__/
+/.local-artifacts/

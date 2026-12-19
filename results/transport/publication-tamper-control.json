@@ -1,0 +1,1 @@
+{"control":"verify_file accepts original bytes, rejects equal-size modified bytes","original":"original","modified":"modified","result":"ValueError: hash changed","raw_campaign_files_modified":false}

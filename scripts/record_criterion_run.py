@@ -6,12 +6,13 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import statistics
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
+RESULTS = Path(os.environ.get("BINOSTR_RESULTS_DIR", ROOT / "results"))
 RUNS = RESULTS / "criterion-runs"
 LABEL_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]*$")
 
@@ -59,7 +60,7 @@ def record(campaign: str, label: str) -> Path:
         "validated_ingest": validated,
         "selective_access": selective,
     }
-    destination.write_text(json.dumps(snapshot, indent=2) + "\n")
+    destination.write_text(json.dumps(snapshot, separators=(',', ':')) + "\n")
     return destination
 
 
@@ -255,7 +256,7 @@ def write_aggregate(campaign: str) -> None:
         raise SystemExit(f"no recorded runs found for campaign {campaign}")
     report = aggregate(runs)
     (RESULTS / "criterion-repeatability.json").write_text(
-        json.dumps(report, indent=2) + "\n"
+        json.dumps(report, separators=(',', ':')) + "\n"
     )
     (RESULTS / "criterion-repeatability.md").write_text(markdown(report))
 
@@ -279,7 +280,7 @@ def main() -> None:
         return
     destination = record(args.campaign, args.label)
     write_aggregate(args.campaign)
-    print(f"Recorded {destination.relative_to(ROOT)} and refreshed repeatability reports")
+    print(f"Recorded {destination} and refreshed repeatability reports")
 
 
 if __name__ == "__main__":

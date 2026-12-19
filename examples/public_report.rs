@@ -301,6 +301,9 @@ fn markdown(report: &Report) -> String {
 }
 
 fn main() {
+    let results = std::path::PathBuf::from(
+        std::env::var("BINOSTR_RESULTS_DIR").unwrap_or_else(|_| "results".into()),
+    );
     let seed = std::env::var("BINOSTR_BENCH_SEED")
         .ok()
         .and_then(|value| value.parse().ok())
@@ -311,7 +314,7 @@ fn main() {
         .unwrap_or(20);
     let (events, fingerprint) = load_events(seed);
     let allocations: AllocationReport = serde_json::from_slice(
-        &fs::read("results/allocations.json")
+        &fs::read(results.join("allocations.json"))
             .expect("run `cargo run --release --example allocation_report` before public_report"),
     )
     .expect("valid results/allocations.json");
@@ -357,12 +360,12 @@ fn main() {
         },
         metrics,
     };
-    fs::create_dir_all("results").unwrap();
+    fs::create_dir_all(&results).unwrap();
     fs::write(
-        "results/latest.json",
+        results.join("latest.json"),
         serde_json::to_vec_pretty(&report).unwrap(),
     )
     .unwrap();
-    fs::write("results/latest.md", markdown(&report)).unwrap();
-    println!("Wrote results/latest.json and results/latest.md");
+    fs::write(results.join("latest.md"), markdown(&report)).unwrap();
+    println!("Wrote reports under {}", results.display());
 }
