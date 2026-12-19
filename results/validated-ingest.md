@@ -4,7 +4,7 @@ Criterion run on 1,000 events: seed `4776434982410539521`, event-ID fingerprint 
 
 Criterion estimates completed `2026-12-19T18:13:48Z` and were exported `2026-12-19T18:13:48Z` from commit `ee3f3c65392f20e090bd4e67915f17124fd99d28` with a clean worktree, using `rustc 1.100.1 (20ddd0171 2026-11-25)` on `Linux 6.12.107+deb13-amd64 x86_64`. This is one publication-profile run; power/thermal record: /home/yo/.cache/tmp/binostr-contributor-refresh/host-conditions.jsonl.
 
-Command: `BINOSTR_PUBLICATION_BENCH=1 cargo bench --bench validated -- --noplot`. The publication profile uses 100 samples, a five-second warm-up, a ten-second target measurement, and 95% confidence intervals. Each interval is the time for 1,000 events; divide milliseconds by 1,000 to obtain microseconds/event.
+Command: `BINOSTR_PUBLICATION_BENCH=1 cargo bench --bench validated -- --noplot`. The publication profile uses 100 samples, a five-second warm-up, a ten-second target measurement, and 95% confidence intervals. Each interval is the time for 1,000 events; its numeric value in milliseconds equals microseconds/event.
 
 | Format | Bounded decode + ID | Bounded decode + ID + signature |
 |---|---:|---:|

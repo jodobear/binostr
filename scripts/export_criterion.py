@@ -167,7 +167,7 @@ def export_validated() -> None:
         "",
         f"Command: `{command_line}`. The publication profile uses 100 samples, a five-second "
         "warm-up, a ten-second target measurement, and 95% confidence intervals. Each interval "
-        "is the time for 1,000 events; divide milliseconds by 1,000 to obtain microseconds/event.",
+        "is the time for 1,000 events; its numeric value in milliseconds equals microseconds/event.",
         "",
         "| Format | Bounded decode + ID | Bounded decode + ID + signature |",
         "|---|---:|---:|",
