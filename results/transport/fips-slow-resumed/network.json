@@ -1,0 +1,87 @@
+{
+  "binostr_dirty": false,
+  "binostr_revision": "98d3f95cf8acd9b8bc588cff80897690c9b580ff",
+  "capture_buffer_kib": 16384,
+  "capture_filter": "udp port 2121; excludes ARP and other underlay services",
+  "driver_inputs": {
+    "config": "7e428f75d5b80479f5aaad55a8bd012dc753899fbd09d3898aee204831f20595",
+    "endpoint": "3771d5d86f528b969cf3edbcce2c962893928d295e5d3ebaa94192be097b05fe",
+    "transport_bench.py": "443c56df75e9cff66951b9d7aad3109c27517b26066dbed473a92e55514d1e34",
+    "transport_capture.py": "09edc5701481976a217e46f88a12b9031f34dfd094a46f23c6eb1142eee2d093",
+    "transport_network.py": "09c4ebc07f8e86dd59295e8e0ca1d5d800bf7550327ae5fde3d31d3a0f83fc47",
+    "transport_sample.py": "a7d5af7bf20930920b1dcec15554a2c5c80dab1142a112fce5cd3580b97d854d"
+  },
+  "endpoint_sha256": "3771d5d86f528b969cf3edbcce2c962893928d295e5d3ebaa94192be097b05fe",
+  "fips_sha256": "dcf006f7daa1dbe725d136264f7622cfbe6e285a1996dd299a557cda42d66837",
+  "host": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "logical_cpus": 12,
+    "platform": "Linux-6.12.107+deb13-amd64-x86_64-with-glibc2.41",
+    "uname": [
+      "Linux",
+      "yo",
+      "6.12.107+deb13-amd64",
+      "#1 SMP PREEMPT_DYNAMIC Debian 6.12.107-1 (2026-08-29)",
+      "x86_64",
+      ""
+    ]
+  },
+  "image_id": "sha256:f704ca79fa43b9f5d331813b5dd43490e2e4d5578f66cbe2ede1578439babda4",
+  "layer": "sender host-veth ingress, after container netem; one copy per node TX",
+  "parameters": {
+    "binary": "/home/yo/.cache/tmp/binostr-resource-calibration/transport_bench",
+    "campaign": "/home/yo/.cache/tmp/binostr-fips-slow-resumed",
+    "checkout": "/home/yo/.cache/tmp/binostr-fips",
+    "codec": [
+      "json",
+      "cbor_packed",
+      "msgpack"
+    ],
+    "count": 16,
+    "delay_ms": 50.0,
+    "dry_run": false,
+    "hops": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "idle_seconds": 5.0,
+    "image": "sha256:f704ca79fa43b9f5d331813b5dd43490e2e4d5578f66cbe2ede1578439babda4",
+    "jitter_ms": 10.0,
+    "loss": 1.0,
+    "mode": [
+      "off",
+      "takeover",
+      "reset"
+    ],
+    "network": "fips",
+    "rate_mbit": 1.0,
+    "repetitions": 3,
+    "scenario": [
+      "mixed",
+      "sync:90:hex",
+      "sync:90:raw"
+    ],
+    "timeout": 120
+  },
+  "proof_limits": [
+    "capture offload configuration unavailable"
+  ],
+  "source_revision": "8494c53ff8b86392470190d4ec7f948bb63d76f5",
+  "suffix": "-binostr-4273da94"
+}

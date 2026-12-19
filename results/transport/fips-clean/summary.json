@@ -1,0 +1,3779 @@
+{
+  "cells": 360,
+  "coverage_complete": true,
+  "expected_cells": 360,
+  "missing_cells": [],
+  "publication_complete": false,
+  "rows": [
+    {
+      "aggregate_tx_bytes": {
+        "max": 10028,
+        "median": 7344,
+        "min": 2312,
+        "points": [
+          7344,
+          10028,
+          2312
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 4760,
+        "median": 4488,
+        "min": 2992,
+        "points": [
+          2992,
+          4760,
+          4488
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 9843,
+        "median": 6560,
+        "min": 4253,
+        "points": [
+          6560,
+          4253,
+          9843
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 11330,
+        "median": 8392,
+        "min": 7616,
+        "points": [
+          11330,
+          8392,
+          7616
+        ]
+      },
+      "codec": "json",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 11344,
+        "median": 6528,
+        "min": 5712,
+        "points": [
+          5712,
+          6528,
+          11344
+        ]
+      },
+      "codec": "json",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 7967,
+        "median": 6434,
+        "min": 4478,
+        "points": [
+          7967,
+          6434,
+          4478
+        ]
+      },
+      "codec": "json",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 4510,
+        "median": 1768,
+        "min": 1654,
+        "points": [
+          4510,
+          1768,
+          1654
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 10622,
+        "median": 9498,
+        "min": 7616,
+        "points": [
+          10622,
+          7616,
+          9498
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 9520,
+        "median": 7766,
+        "min": 7480,
+        "points": [
+          7480,
+          7766,
+          9520
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 8427,
+        "median": 8046,
+        "min": 4668,
+        "points": [
+          8427,
+          4668,
+          8046
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 8976,
+        "median": 7344,
+        "min": 2062,
+        "points": [
+          2062,
+          7344,
+          8976
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 7752,
+        "median": 5032,
+        "min": 4352,
+        "points": [
+          4352,
+          7752,
+          5032
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 5590,
+        "median": 5440,
+        "min": 3292,
+        "points": [
+          3292,
+          5440,
+          5590
+        ]
+      },
+      "codec": "json",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 7072,
+        "median": 6528,
+        "min": 4080,
+        "points": [
+          7072,
+          4080,
+          6528
+        ]
+      },
+      "codec": "json",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 7653,
+        "median": 7591,
+        "min": 6028,
+        "points": [
+          6028,
+          7591,
+          7653
+        ]
+      },
+      "codec": "json",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 15128,
+        "median": 6437,
+        "min": 1360,
+        "points": [
+          15128,
+          1360,
+          6437
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 5224,
+        "median": 5032,
+        "min": 4876,
+        "points": [
+          5032,
+          4876,
+          5224
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 8840,
+        "median": 5032,
+        "min": 4080,
+        "points": [
+          5032,
+          4080,
+          8840
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 7151,
+        "median": 5598,
+        "min": 5576,
+        "points": [
+          5576,
+          7151,
+          5598
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 5168,
+        "median": 3944,
+        "min": 1496,
+        "points": [
+          5168,
+          1496,
+          3944
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 6335,
+        "median": 5927,
+        "min": 1496,
+        "points": [
+          6335,
+          1496,
+          5927
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 7392,
+        "median": 3042,
+        "min": 2935,
+        "points": [
+          2935,
+          7392,
+          3042
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 10083,
+        "median": 7774,
+        "min": 6063,
+        "points": [
+          6063,
+          7774,
+          10083
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 6392,
+        "median": 5440,
+        "min": 3808,
+        "points": [
+          3808,
+          5440,
+          6392
+        ]
+      },
+      "codec": "msgpack",
+      "comparison_unavailable_reason": "zero-hop mesh capture contains background traffic; local TCP counters separate",
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 0,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 43438,
+        "median": 42167,
+        "min": 41997,
+        "points": [
+          42167,
+          41997,
+          43438
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 13.987026762402088,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 41656,
+        "median": 40503,
+        "min": 39496,
+        "points": [
+          39496,
+          41656,
+          40503
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 7.499942905428547,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 39108,
+        "median": 38156,
+        "min": 37672,
+        "points": [
+          38156,
+          37672,
+          39108
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 6.0590393185119495,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 50235,
+        "median": 49024,
+        "min": 43052,
+        "points": [
+          49024,
+          50235,
+          43052
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 45485,
+        "median": 43787,
+        "min": 43653,
+        "points": [
+          45485,
+          43653,
+          43787
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 40847,
+        "median": 40617,
+        "min": 40399,
+        "points": [
+          40617,
+          40847,
+          40399
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 44832,
+        "median": 39865,
+        "min": 39302,
+        "points": [
+          39302,
+          44832,
+          39865
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 18.682686031331595,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 42288,
+        "median": 40030,
+        "min": 39470,
+        "points": [
+          40030,
+          39470,
+          42288
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 8.580172197227487,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 41994,
+        "median": 38679,
+        "min": 36787,
+        "points": [
+          36787,
+          38679,
+          41994
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 4.771401137454756,
+        "baseline": [
+          1,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 19098,
+        "median": 18826,
+        "min": 18041,
+        "points": [
+          19098,
+          18041,
+          18826
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -40.34590726107052,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 23865,
+        "median": 20202,
+        "min": 15199,
+        "points": [
+          20202,
+          15199,
+          23865
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -27.433293382955902,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 18064,
+        "median": 15297,
+        "min": 13400,
+        "points": [
+          13400,
+          18064,
+          15297
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 18.01811458277507,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 14430,
+        "median": 13414,
+        "min": 12474,
+        "points": [
+          14430,
+          13414,
+          12474
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 19941,
+        "median": 15853,
+        "min": 14070,
+        "points": [
+          15853,
+          19941,
+          14070
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 18985,
+        "median": 18659,
+        "min": 11073,
+        "points": [
+          18985,
+          11073,
+          18659
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 18418,
+        "median": 18394,
+        "min": 17551,
+        "points": [
+          18418,
+          17551,
+          18394
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -37.12539138213806,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 17906,
+        "median": 17422,
+        "min": 15325,
+        "points": [
+          17422,
+          17906,
+          15325
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -9.897180344414313,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 13965,
+        "median": 13728,
+        "min": 10412,
+        "points": [
+          13965,
+          10412,
+          13728
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 26.42692534433785,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 16456,
+        "median": 16040,
+        "min": 12104,
+        "points": [
+          16456,
+          12104,
+          16040
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 14.798682672899178,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "cbor_packed",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 19541,
+        "median": 19391,
+        "min": 18845,
+        "points": [
+          19391,
+          19541,
+          18845
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 4.014454014454016,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "cbor_packed",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 37483,
+        "median": 16600,
+        "min": 11321,
+        "points": [
+          37483,
+          11321,
+          16600
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -8.51801006733346,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "cbor_packed",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 17828,
+        "median": 15695,
+        "min": 15260,
+        "points": [
+          17828,
+          15260,
+          15695
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 14.673263020550175,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "msgpack",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 29139,
+        "median": 17480,
+        "min": 13979,
+        "points": [
+          29139,
+          17480,
+          13979
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -0.3329124095970526,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "msgpack",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 15357,
+        "median": 13958,
+        "min": 13380,
+        "points": [
+          15357,
+          13958,
+          13380
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -1.6754079254079235,
+        "baseline": [
+          1,
+          "sync:90:hex",
+          "msgpack",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 1,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 73976,
+        "median": 72936,
+        "min": 70006,
+        "points": [
+          73976,
+          72936,
+          70006
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 17.9729410573906,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 75150,
+        "median": 73468,
+        "min": 71748,
+        "points": [
+          71748,
+          75150,
+          73468
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 8.279650436953812,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 76630,
+        "median": 72858,
+        "min": 68059,
+        "points": [
+          72858,
+          76630,
+          68059
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -4.470891884141093,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 88972,
+        "median": 88917,
+        "min": 87382,
+        "points": [
+          88972,
+          87382,
+          88917
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 87340,
+        "median": 80100,
+        "min": 78794,
+        "points": [
+          80100,
+          87340,
+          78794
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 70414,
+        "median": 69740,
+        "min": 67176,
+        "points": [
+          70414,
+          69740,
+          67176
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 78630,
+        "median": 72828,
+        "min": 70920,
+        "points": [
+          78630,
+          72828,
+          70920
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 18.094402645163466,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 76237,
+        "median": 74874,
+        "min": 69832,
+        "points": [
+          69832,
+          76237,
+          74874
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 6.524344569288387,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 72760,
+        "median": 69046,
+        "min": 68085,
+        "points": [
+          68085,
+          69046,
+          72760
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.995124749067966,
+        "baseline": [
+          2,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 26886,
+        "median": 25860,
+        "min": 23856,
+        "points": [
+          25860,
+          26886,
+          23856
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -1.3600909340336198,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 27825,
+        "median": 23022,
+        "min": 19719,
+        "points": [
+          23022,
+          19719,
+          27825
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 5.157781988959376,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 24739,
+        "median": 23697,
+        "min": 22382,
+        "points": [
+          23697,
+          22382,
+          24739
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -5.752409853623708,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 29253,
+        "median": 25513,
+        "min": 25126,
+        "points": [
+          25513,
+          25126,
+          29253
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 24319,
+        "median": 24274,
+        "min": 20526,
+        "points": [
+          24274,
+          20526,
+          24319
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 24236,
+        "median": 22408,
+        "min": 21718,
+        "points": [
+          22408,
+          21718,
+          24236
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 28320,
+        "median": 21708,
+        "min": 20862,
+        "points": [
+          21708,
+          28320,
+          20862
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 14.913965429388941,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 24813,
+        "median": 24424,
+        "min": 24194,
+        "points": [
+          24424,
+          24194,
+          24813
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -0.6179451264727742,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 43776,
+        "median": 24222,
+        "min": 22696,
+        "points": [
+          43776,
+          24222,
+          22696
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -8.095323098893248,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 25316,
+        "median": 22154,
+        "min": 21867,
+        "points": [
+          22154,
+          25316,
+          21867
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 14.331013147718485,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "cbor_packed",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 30408,
+        "median": 23214,
+        "min": 22192,
+        "points": [
+          23214,
+          22192,
+          30408
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -0.833984884023975,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "cbor_packed",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 23542,
+        "median": 23228,
+        "min": 22956,
+        "points": [
+          22956,
+          23228,
+          23542
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 1.9791534793433763,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "cbor_packed",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 29782,
+        "median": 27442,
+        "min": 20763,
+        "points": [
+          29782,
+          20763,
+          27442
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -26.414225170444073,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "msgpack",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 22168,
+        "median": 21842,
+        "min": 21271,
+        "points": [
+          22168,
+          21842,
+          21271
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 10.571568948575171,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "msgpack",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 30156,
+        "median": 26194,
+        "min": 23482,
+        "points": [
+          30156,
+          26194,
+          23482
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -8.14135909503757,
+        "baseline": [
+          2,
+          "sync:90:hex",
+          "msgpack",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 2,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 110338,
+        "median": 105502,
+        "min": 102181,
+        "points": [
+          110338,
+          105502,
+          102181
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 19.028980168232334,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 112955,
+        "median": 105520,
+        "min": 105320,
+        "points": [
+          105520,
+          105320,
+          112955
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 6.31020980759498,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 107367,
+        "median": 104156,
+        "min": 99914,
+        "points": [
+          99914,
+          104156,
+          107367
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -0.43004531867707474,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 137231,
+        "median": 130296,
+        "min": 124870,
+        "points": [
+          137231,
+          130296,
+          124870
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 114934,
+        "median": 112627,
+        "min": 109660,
+        "points": [
+          112627,
+          109660,
+          114934
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 105819,
+        "median": 103710,
+        "min": 103633,
+        "points": [
+          105819,
+          103633,
+          103710
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 106651,
+        "median": 102868,
+        "min": 100781,
+        "points": [
+          106651,
+          100781,
+          102868
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 21.050531098422056,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 105781,
+        "median": 105549,
+        "min": 100335,
+        "points": [
+          100335,
+          105549,
+          105781
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 6.284461097250215,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 99132,
+        "median": 98696,
+        "min": 96103,
+        "points": [
+          99132,
+          96103,
+          98696
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 4.8346350400154225,
+        "baseline": [
+          3,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 32119,
+        "median": 31770,
+        "min": 28036,
+        "points": [
+          31770,
+          28036,
+          32119
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 2.05931315124237,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 31599,
+        "median": 29830,
+        "min": 28187,
+        "points": [
+          31599,
+          28187,
+          29830
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 16.51740736594649,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 31840,
+        "median": 30094,
+        "min": 28831,
+        "points": [
+          28831,
+          30094,
+          31840
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 5.355851180929017,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 34216,
+        "median": 32438,
+        "min": 29666,
+        "points": [
+          34216,
+          32438,
+          29666
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 40352,
+        "median": 35732,
+        "min": 30213,
+        "points": [
+          30213,
+          35732,
+          40352
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 35840,
+        "median": 31797,
+        "min": 29611,
+        "points": [
+          35840,
+          31797,
+          29611
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 33106,
+        "median": 31172,
+        "min": 28404,
+        "points": [
+          31172,
+          28404,
+          33106
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 3.9028300141809025,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 31354,
+        "median": 26164,
+        "min": 24944,
+        "points": [
+          26164,
+          31354,
+          24944
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 26.777118549199596,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 36957,
+        "median": 29672,
+        "min": 24478,
+        "points": [
+          29672,
+          24478,
+          36957
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 6.683020410730567,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 34846,
+        "median": 25427,
+        "min": 25296,
+        "points": [
+          25427,
+          25296,
+          34846
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 19.965376141013536,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "cbor_packed",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 37527,
+        "median": 37216,
+        "min": 28298,
+        "points": [
+          37527,
+          28298,
+          37216
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -24.760308414347975,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "cbor_packed",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 36057,
+        "median": 35595,
+        "min": 29737,
+        "points": [
+          29737,
+          36057,
+          35595
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -18.279391240778885,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "cbor_packed",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 30852,
+        "median": 29446,
+        "min": 26392,
+        "points": [
+          26392,
+          30852,
+          29446
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 5.537020402925707,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "msgpack",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 37087,
+        "median": 36649,
+        "min": 31875,
+        "points": [
+          31875,
+          37087,
+          36649
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -40.07414768384039,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "msgpack",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 34680,
+        "median": 32702,
+        "min": 31666,
+        "points": [
+          32702,
+          34680,
+          31666
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -10.211647344297647,
+        "baseline": [
+          3,
+          "sync:90:hex",
+          "msgpack",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 3,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 143295,
+        "median": 137438,
+        "min": 132510,
+        "points": [
+          143295,
+          132510,
+          137438
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 20.949948809975727,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 158936,
+        "median": 135295,
+        "min": 135242,
+        "points": [
+          135242,
+          135295,
+          158936
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 11.954003540191582,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 133466,
+        "median": 133003,
+        "min": 132476,
+        "points": [
+          133466,
+          132476,
+          133003
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -2.0196364194216443,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 173888,
+        "median": 173862,
+        "min": 167298,
+        "points": [
+          167298,
+          173862,
+          173888
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 156286,
+        "median": 153664,
+        "min": 151940,
+        "points": [
+          156286,
+          151940,
+          153664
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 133340,
+        "median": 130370,
+        "min": 127410,
+        "points": [
+          130370,
+          127410,
+          133340
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 140373,
+        "median": 137366,
+        "min": 135606,
+        "points": [
+          140373,
+          137366,
+          135606
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 20.99136096444306,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 139690,
+        "median": 138454,
+        "min": 135541,
+        "points": [
+          139690,
+          138454,
+          135541
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 9.898219491878379,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 142899,
+        "median": 134210,
+        "min": 132460,
+        "points": [
+          132460,
+          134210,
+          142899
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -2.94546291324691,
+        "baseline": [
+          4,
+          "mixed",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "2b41c0c8246f0d10b36685f699e01321ef9e49251353bac67153d1333bfe6349",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "mixed",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 49617,
+        "median": 43612,
+        "min": 40498,
+        "points": [
+          49617,
+          40498,
+          43612
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -4.876875721431317,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 52082,
+        "median": 37509,
+        "min": 36788,
+        "points": [
+          52082,
+          36788,
+          37509
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -1.4277602011844026,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 40866,
+        "median": 36383,
+        "min": 33848,
+        "points": [
+          36383,
+          40866,
+          33848
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -2.8640090472151547,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 41866,
+        "median": 41584,
+        "min": 39952,
+        "points": [
+          41866,
+          41584,
+          39952
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 37694,
+        "median": 36981,
+        "min": 36042,
+        "points": [
+          37694,
+          36042,
+          36981
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 37029,
+        "median": 35370,
+        "min": 34386,
+        "points": [
+          37029,
+          35370,
+          34386
+        ]
+      },
+      "codec": "json",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.0,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 41401,
+        "median": 41345,
+        "min": 40048,
+        "points": [
+          41401,
+          40048,
+          41345
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 0.574740284724895,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 43776,
+        "median": 39604,
+        "min": 35988,
+        "points": [
+          43776,
+          39604,
+          35988
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -7.09283145398989,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 38912,
+        "median": 34742,
+        "min": 34727,
+        "points": [
+          38912,
+          34742,
+          34727
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 1.7755159739892612,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "json",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:hex",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 46424,
+        "median": 36420,
+        "min": 35439,
+        "points": [
+          35439,
+          36420,
+          46424
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": 16.490874071356508,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "cbor_packed",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 43271,
+        "median": 38225,
+        "min": 35434,
+        "points": [
+          35434,
+          38225,
+          43271
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -1.9088752032845546,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "cbor_packed",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 45852,
+        "median": 37948,
+        "min": 36950,
+        "points": [
+          36950,
+          45852,
+          37948
+        ]
+      },
+      "codec": "cbor_packed",
+      "comparison": {
+        "aggregate_tx_savings_percent": -4.301459472830715,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "cbor_packed",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 45449,
+        "median": 44722,
+        "min": 33982,
+        "points": [
+          44722,
+          45449,
+          33982
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -8.167855847139926,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "msgpack",
+          "off"
+        ]
+      },
+      "compression": "off",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 49932,
+        "median": 42210,
+        "min": 38500,
+        "points": [
+          42210,
+          38500,
+          49932
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": -6.580143419856577,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "msgpack",
+          "reset"
+        ]
+      },
+      "compression": "reset",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "aggregate_tx_bytes": {
+        "max": 36127,
+        "median": 32865,
+        "min": 32632,
+        "points": [
+          32632,
+          36127,
+          32865
+        ]
+      },
+      "codec": "msgpack",
+      "comparison": {
+        "aggregate_tx_savings_percent": 5.402682631972833,
+        "baseline": [
+          4,
+          "sync:90:hex",
+          "msgpack",
+          "takeover"
+        ]
+      },
+      "compression": "takeover",
+      "corpus_id_sha256": "997d3aed3ebf40b7dd0db64eed8dd097089647d3e33c98fa126e5567204544ec",
+      "failed": 0,
+      "hops_or_direct_links": 4,
+      "runs": 3,
+      "scenario": "sync:90:raw",
+      "successful_blocks": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "scope": "measured finite transport in Docker/netem; emulated network; gross TX includes idle mesh",
+  "successful": 360
+}
